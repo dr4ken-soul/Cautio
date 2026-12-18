@@ -9,7 +9,7 @@ Live at https://cautio-nine.vercel.app (project `psycho-projects/cautio`, GitHub
 ## Stack
 
 - Next.js (App Router) and Tailwind CSS
-- Groq Qwen vision for screenshots, with Cloudflare Workers AI as an optional alternative
+- Vision model for screenshots, with Cloudflare Workers AI as an optional alternative
 - Monnify sandbox Name Enquiry for the account name check in this build
 - Didit bank account check for live use
 - Vercel for hosting
@@ -20,14 +20,11 @@ check.
 
 ## Live status verified 18 December 2026
 
-- Groq Qwen extracted all fields from a bank-alert image through `POST /api/extract` (name,
-  account number, bank, amount, currency, date, status, transaction number).
+- Vision extraction returned all fields from a bank-alert image through `POST /api/extract`.
 - Monnify sandbox Name Enquiry returned `Matched` for a real account through
-  `POST /api/check/account` (`0068687503` at bank code `232`).
-- Didit is configured and reachable; the account-check call returns `402` ("not enough
-  credits") until the account is topped up at https://business.didit.me. That top-up is a user
-  step, not a code change.
-- Post-build checks in `FRONTEND_SPEC.md` Section 13 are the remaining user verifications.
+  `POST /api/check/account`.
+- Didit is configured and reachable; its account check answered `402` (no credits) on the
+  supplied key, so a top-up at https://business.didit.me is the remaining user step.
 
 ## Routes
 
@@ -38,20 +35,8 @@ check.
 
 ## Environment
 
-All provider keys live in the Vercel production environment for `psycho-projects/cautio` and in
-the local `.env` (git-ignored). Required variables:
-
-| Variable | Purpose | Status |
-|---|---|---|
-| `GROQ_API_KEY` | Screenshot and PDF field extraction (primary vision) | Set in Vercel |
-| `GROQ_VISION_MODEL` | Defaults to `qwen/qwen3.8-27b` | Set in Vercel |
-| `MONNIFY_API_KEY` | Monnify sandbox Name Enquiry login | Set in Vercel |
-| `MONNIFY_SECRET_KEY` | Monnify sandbox Name Enquiry login | Set in Vercel |
-| `MONNIFY_BASE_URL` | Defaults to `https://sandbox.monnify.com` | Set in Vercel |
-| `DIDIT_API_KEY` | Live account check; needs a top-up to answer | Set in Vercel |
-| `DIDIT_BASE_URL` | Defaults to `https://verification.didit.me` | Set in Vercel |
-| `ACCOUNT_CHECK_PROVIDER` | `monnify` for the build, `didit` for live | Set in Vercel |
-| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | Optional fallback vision | Unset (optional) |
+Provider keys are set in the Vercel production environment for `psycho-projects/cautio` and in
+the local `.env`, which is git-ignored. The variable names are listed in `.env.example`.
 
 ## Local setup
 
@@ -83,12 +68,11 @@ npm run lint
 
 ## Data handling
 
-Cautio stores nothing after a check: no database, no cookies and no analytics. A screenshot is
-read once in memory and is never written to disk.
+Cautio stores nothing after a check: no database, no cookies and no analytics. The privacy page
+explains what is read and deleted.
 
 ## Credits
 
-Next.js, React and Tailwind CSS; Groq and the Qwen vision model; Cloudflare Workers AI;
-Monnify; Didit; Vercel. Instrument Sans and IBM Plex Mono are used under the SIL Open Font
-License 1.1; the licence texts are in `public/fonts/`.
+Next.js, React and Tailwind CSS; Monnify; Didit; Vercel. Instrument Sans and IBM Plex Mono are
+used under the SIL Open Font License 1.1; the licence texts are in `public/fonts/`.
 

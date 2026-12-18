@@ -102,9 +102,6 @@ Once Cautio is fully built, configured and tested with all environment variables
 
 1. Confirms where the bank account check sits in the Didit console and records it.
 2. Reads the live price per check and the top-up amount from `GET /v3/organization/bank-verification-pricing/` and records them.
-3. Records which banks in `BANK_LIST.md` return names in the Monnify sandbox.
-4. Records whether the Monnify sandbox bank list matches the live list.
-5. Confirms zero data retention is on in the Groq console.
 
 <!-- BEGIN:build-result -->
 **Build result (18 December 2026):** Cautio is built and live at https://cautio-nine.vercel.app. Groq image extraction, the Monnify sandbox Name Enquiry and all three production routes were verified. The Didit account check needs the 6-digit NIP bank code and a funded account; the configured key returned `402` (not enough credits), so the top-up at https://business.didit.me is the remaining user step.

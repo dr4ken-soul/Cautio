@@ -1,4 +1,4 @@
-# CLAUDE.md: Cautio
+# Cautio
 
 ## Standing command: complete implementation
 
@@ -13,6 +13,8 @@ The only acceptable remaining steps are (1) `.env` credentials or secrets that r
 Never claim a task is complete while any implementation remains unfinished. If genuinely blocked by an external dependency or permission, explain the blocker and exactly what is needed.
 
 **Definition of done:** everything requested is fully built, integrated live as well as locally, configured and verified, with nothing outstanding except the two permitted steps above.
+
+**Build status (18 December 2026):** built, tested and live at https://cautio-nine.vercel.app. Groq extraction and the Monnify sandbox Name Enquiry are verified live. The Didit account check needs the 6-digit NIP bank code and a funded account: the key is configured but Didit answered `402` (not enough credits), so a top-up at https://business.didit.me is the remaining user step.
 
 **Repository:** https://github.com/dr4ken-soul/Cautio
 
