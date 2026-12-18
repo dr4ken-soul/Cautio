@@ -185,7 +185,7 @@ export default function CheckForm() {
 
       if (fields.accountNumberMasked) {
         const pasted = pastedAccountNumber(text);
-        if (pasted && fields.recipientName) {
+        if (pasted) {
           fields = { ...fields, accountNumber: pasted, accountNumberMasked: false };
           setNotice(null);
         }
@@ -197,6 +197,10 @@ export default function CheckForm() {
         );
         settle(0, 'Could not run');
         settle(1, 'Unclear');
+        const effectiveBankMasked = fields.bankCode || bankChoice || null;
+        if (!effectiveBankMasked) {
+          setShowBankChoice(true);
+        }
       } else {
         const present = [
           Boolean(fields.recipientName?.length),

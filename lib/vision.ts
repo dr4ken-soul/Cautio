@@ -16,9 +16,10 @@ counterpartyName, bankName, accountNumber, accountNumberMasked, amount, currency
 Rules:
 - If the image is not a bank-transfer alert, receipt or payment screenshot, return every value as null and set status to "not_a_payment".
 - Use null for anything not visible. Do not guess.
-- counterpartyName: the recipient/beneficiary/account name exactly as written. Look for labels like Recipient, Beneficiary, Account Name, Paid to, Transfer to.
-- accountNumber: the 10-digit recipient account number, digits only. Copy it digit by digit and check each digit once more before answering. Never invent a digit.
-- accountNumberMasked: true if any digit of the account number is hidden (for example with * or x).
+- counterpartyName: the recipient/beneficiary/account name exactly as written. Look for labels like Recipient, Beneficiary, Account Name, Paid to, Transfer to, Credited to, Sender Details, or "Transfer from".
+- accountNumber: the 10-digit account number, digits only, whenever 10 digits are visible. Copy it digit by digit and check each digit once more before answering. Never invent a digit.
+- bankName: the bank exactly as written, including when it sits inline like "NAME | OPay | 814****207" or beside a logo.
+- accountNumberMasked: true if any digit of the account number is hidden (for example with * or x), even when the bank name and name are readable.
 - amount: the transferred amount as digits and a decimal point only, no commas or currency symbol.
 - currency: the ISO code, usually NGN.
 - status: the transaction status if shown ("successful", "pending", "failed"), or "not_a_payment".
