@@ -32,9 +32,25 @@ export async function POST(request: Request) {
         );
       }
       const buffer = Buffer.from(await file.arrayBuffer());
-      const fields = await extractFromImageFile(buffer.toString('base64'), file.type);
+      const fileFields = await extractFromImageFile(buffer.toString('base64'), file.type);
       // The buffer goes out of scope here: the screenshot is never written to disk.
-      return NextResponse.json(fields);
+      const pasted = form.get('text');
+      const text = typeof pasted === 'string' ? pasted.trim().slice(0, 4000) : '';
+      if (text) {
+        const textFields = await extractFromText(text);
+        const merged = {
+          ...fileFields,
+          accountNumber: textFields.accountNumber ?? fileFields.accountNumber,
+          recipientName: textFields.recipientName ?? fileFields.recipientName,
+          amount: textFields.amount ?? fileFields.amount,
+          bankCode: textFields.bankCode ?? fileFields.bankCode,
+          bankName: textFields.bankName ?? fileFields.bankName,
+          accountNumberMasked: fileFields.accountNumberMasked && !textFields.accountNumber,
+          currency: textFields.currency ?? fileFields.currency,
+        };
+        return NextResponse.json(merged);
+      }
+      return NextResponse.json(fileFields);
     }
 
     const body = (await request.json()) as { text?: string };

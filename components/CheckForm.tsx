@@ -173,6 +173,14 @@ export default function CheckForm() {
       if (id !== checkIdRef.current) return;
 
       if (fields.accountNumberMasked) {
+        const pasted = pastedAccountNumber(text);
+        if (pasted && fields.recipientName) {
+          fields = { ...fields, accountNumber: pasted, accountNumberMasked: false };
+          setNotice(null);
+        }
+      }
+
+      if (fields.accountNumberMasked) {
         setNotice(
           'This screenshot hides part of the account number. Paste the full 10-digit number to check the account name.',
         );
@@ -435,6 +443,7 @@ async function extractValues(
     if (!file) throw new Error('no file');
     const form = new FormData();
     form.append('file', file);
+    if (text.trim()) form.append('text', text.trim().slice(0, 4000));
     const response = await fetch('/api/extract', {
       method: 'POST',
       body: form,
@@ -501,4 +510,11 @@ async function withTimeout(
 
 function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError';
+}
+
+export function pastedAccountNumber(text: string): string | null {
+  const labelled =
+    text.match(/(?:account(?: number| no\.?)?|acct|a\/c)\s*[:\-]?\s*(\d{10})\b/i) ??
+    text.match(/\b(\d{10})\b/);
+  return labelled?.[1] ?? null;
 }
