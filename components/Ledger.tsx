@@ -21,11 +21,7 @@ export default function Ledger({
   empty: boolean;
 }) {
   if (empty) {
-    return (
-      <div className="mt-12 w-full max-w-xl border-y border-ink/15 text-left">
-        <p className="py-6 text-center text-sm text-ink/75">Your checks will appear here</p>
-      </div>
-    );
+    return <p className="mt-6 text-center text-sm text-ink/75">Your checks will appear here</p>;
   }
   return (
     <ol aria-live="polite" className="mt-12 w-full max-w-xl divide-y divide-ink/15 border-y border-ink/15 text-left">
@@ -40,7 +36,11 @@ export default function Ledger({
             <span className="font-mono text-[13px] uppercase tracking-[0.12em]">
               {row.label}
             </span>
-            <span className={`font-mono text-[15px] ${toneFor(row.result)}`}>
+            <span
+              className={`font-mono text-[15px] transition-colors duration-[160ms] ${
+                row.result === 'Stopped' ? 'text-ink/75' : toneFor(row.result)
+              }`}
+            >
               {settled ? row.result : 'Pending'}
             </span>
           </li>

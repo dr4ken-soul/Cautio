@@ -12,9 +12,9 @@ export default function Verdict({ rows }: { rows: RowResult[] }) {
   if (!verdict) return null;
   const reasons = reasonsFor(rows);
   return (
-    <div>
+    <div role="status" aria-live="polite">
       <p
-        className={`mt-10 animate-[verdict-in_240ms_ease-out_both] text-5xl font-semibold tracking-tight ${TONE[verdict]}`}
+        className={`mt-10 animate-[verdict-in_240ms_ease-out_both] text-[48px] font-semibold leading-[52px] tracking-tight ${TONE[verdict]}`}
       >
         {verdict}
       </p>

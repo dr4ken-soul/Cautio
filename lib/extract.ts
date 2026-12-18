@@ -1,7 +1,8 @@
 import { cleanName, normalizeAccountNumber } from './fields';
 import { parsePaymentText } from './text-parse';
-import { extractFromImage, type VisionFields } from './vision';
+import { extractFromImage, extractFromPdfText, type VisionFields } from './vision';
 import type { ExtractedFields } from './fields';
+import { extractText, getDocumentProxy } from 'unpdf';
 
 type Bank = { code: string; name: string };
 
@@ -61,6 +62,28 @@ export async function extractFromImageFile(
   fetchImpl: typeof fetch = fetch,
 ): Promise<ExtractedFields> {
   const fields: VisionFields = await extractFromImage(imageBase64, mimeType, fetchImpl);
+  return toExtracted(
+    {
+      recipientName: fields.counterpartyName,
+      accountNumber: fields.accountNumber,
+      bankName: fields.bankName,
+      amount: fields.amount,
+      currency: fields.currency,
+      accountNumberMasked: fields.accountNumberMasked,
+    },
+    'image',
+  );
+}
+
+export async function extractFromPdfFile(
+  pdfBytes: Uint8Array,
+  fetchImpl: typeof fetch = fetch,
+): Promise<ExtractedFields> {
+  const document = await getDocumentProxy(pdfBytes);
+  const { text } = await extractText(document, { mergePages: true });
+  const plain = Array.isArray(text) ? text.join('\n') : text;
+  if (!plain.trim()) throw new Error('The PDF has no readable text');
+  const fields = await extractFromPdfText(plain, fetchImpl);
   return toExtracted(
     {
       recipientName: fields.counterpartyName,

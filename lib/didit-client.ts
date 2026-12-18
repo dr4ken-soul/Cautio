@@ -21,8 +21,8 @@ export async function checkDiditAccount(
       cache: 'no-store',
     });
     if (!response.ok) return { result: 'cannot_verify', row: 'Could not run' };
-    const data = (await response.json()) as { status?: string };
-    const status = (data.status ?? '').toLowerCase();
+    const data = (await response.json()) as { result?: string; status?: string };
+    const status = (data.result ?? data.status ?? '').toLowerCase();
     if (status === 'match' || status === 'matched' || status === 'approved') {
       return rowForDidit('match');
     }

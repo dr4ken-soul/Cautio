@@ -3,7 +3,7 @@ import Logo from './Logo';
 
 export default function Header() {
   return (
-    <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between border-b border-ink/15 px-6 py-5 pt-[calc(1.25rem+env(safe-area-inset-top))]">
+    <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between border-b border-ink/15 px-6 py-5 pt-[calc(1.25rem+env(safe-area-inset-top))] [@media(max-height:500px)]:py-3">
       <Link
         href="/"
         aria-label="Cautio home"

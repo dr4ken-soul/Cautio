@@ -47,7 +47,7 @@ test.describe('Cautio check screen', () => {
     await page.goto('/');
     await page.getByLabel('Payment details').fill('Recipient: Adeola Bank\nAccount: 0123456789\nBank: GTBank\nAmount: NGN 2500');
     await page.getByRole('button', { name: 'Check payment' }).click();
-    await expect(page.locator('p.text-5xl')).toHaveText('Clear');
+    await expect(page.locator('div[role="status"] p')).toHaveText('Clear');
     await expect(page.getByText('No risks found in the details you pasted.')).toBeVisible();
   });
 
@@ -103,7 +103,7 @@ test.describe('Cautio check screen', () => {
     await page.goto('/');
     await page.getByLabel('Payment details').fill('Recipient: Adeola Bank\nAccount: 0123456789\nBank: GTBank\nAmount: NGN 2500');
     await page.getByRole('button', { name: 'Check payment' }).click();
-    await expect(page.locator('p.text-5xl')).toHaveText('Clear');
+    await expect(page.locator('div[role="status"] p')).toHaveText('Clear');
     await page.getByRole('button', { name: 'Clear' }).click();
     await expect(page.getByLabel('Payment details')).toHaveValue('');
     await expect(page.getByText('Your checks will appear here')).toBeVisible();

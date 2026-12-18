@@ -2,7 +2,7 @@ import CheckForm from '@/components/CheckForm';
 
 export default function Home() {
   return (
-    <main className="relative z-10 mx-auto flex w-full max-w-2xl flex-col items-center px-6 pb-24 pt-16 text-center sm:pt-24">
+    <main className="relative z-10 mx-auto flex w-full max-w-2xl flex-col items-center px-6 pb-24 pt-16 text-center [@media(max-height:500px)]:pt-8 max-[359px]:px-4 sm:pt-24">
       <h1 className="animate-[headline-in_480ms_cubic-bezier(0.22,1,0.36,1)_both] text-[40px] font-semibold leading-[44px] tracking-tight sm:text-[56px] sm:leading-[60px]">
         Check before you send
       </h1>

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { extractFromImageFile, extractFromText } from '@/lib/extract';
+import { extractFromImageFile, extractFromPdfFile, extractFromText } from '@/lib/extract';
 
 export const runtime = 'nodejs';
 
@@ -21,10 +21,9 @@ export async function POST(request: Request) {
         );
       }
       if (file.type === 'application/pdf') {
-        return NextResponse.json(
-          { error: 'We could not read this file. Try a clearer image or a PDF.' },
-          { status: 415 },
-        );
+        const buffer = Buffer.from(await file.arrayBuffer());
+        const fields = await extractFromPdfFile(new Uint8Array(buffer));
+        return NextResponse.json(fields);
       }
       if (!file.type.startsWith('image/')) {
         return NextResponse.json(

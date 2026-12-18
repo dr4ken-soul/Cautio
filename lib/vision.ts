@@ -10,7 +10,7 @@ export type VisionFields = {
   transactionNumber: string | null;
 };
 
-export const EXTRACTION_PROMPT = `Read this Nigerian bank-transfer alert or payment screenshot.
+export const EXTRACTION_PROMPT = `Read this Nigerian bank-transfer alert, payment screenshot or payment PDF.
 Return ONLY a JSON object with these keys:
 counterpartyName, bankName, accountNumber, accountNumberMasked, amount, currency, date, status, transactionNumber.
 Rules:
@@ -122,4 +122,32 @@ export async function extractFromImage(
     }
   }
   return parseModelJson(await callCloudflare(imageBase64, fetchImpl));
+}
+
+export async function extractFromPdfText(
+  text: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<VisionFields> {
+  const key = process.env.GROQ_API_KEY;
+  if (!key) throw new Error('GROQ_API_KEY is missing for PDF extraction');
+  const model = process.env.GROQ_VISION_MODEL || 'qwen/qwen3.8-27b';
+  const response = await fetchImpl('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      model,
+      temperature: 0,
+      response_format: { type: 'json_object' },
+      messages: [
+        {
+          role: 'user',
+          content: `${EXTRACTION_PROMPT}\n\nPDF text:\n${text.slice(0, 12000)}`,
+        },
+      ],
+    }),
+    cache: 'no-store',
+  });
+  if (!response.ok) throw new Error(`Groq PDF extraction failed (${response.status})`);
+  const data = (await response.json()) as GroqResponse;
+  return parseModelJson(data.choices?.[0]?.message?.content ?? '');
 }

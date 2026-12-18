@@ -1,7 +1,7 @@
 export default function Illustration({ visible }: { visible: boolean }) {
   return (
     <figure
-      className={`mt-12 h-[180px] w-[60%] max-w-[240px] text-ink transition-opacity duration-300 sm:w-[50%] lg:max-w-[240px] ${
+      className={`mt-12 h-[180px] w-[60%] max-w-[240px] text-ink transition-opacity duration-300 ease-out [@media(max-height:500px)]:h-[120px] sm:w-[50%] lg:max-w-[240px] ${
         visible ? 'opacity-100' : 'opacity-0'
       }`}
     >
