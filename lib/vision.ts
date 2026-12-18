@@ -10,15 +10,18 @@ export type VisionFields = {
   transactionNumber: string | null;
 };
 
-export const EXTRACTION_PROMPT = `Read this Nigerian bank-transfer alert, payment screenshot or payment PDF.
+export const EXTRACTION_PROMPT = `Read this Nigerian bank-transfer alert, payment receipt or payment screenshot.
 Return ONLY a JSON object with these keys:
 counterpartyName, bankName, accountNumber, accountNumberMasked, amount, currency, date, status, transactionNumber.
 Rules:
+- If the image is not a bank-transfer alert, receipt or payment screenshot, return every value as null and set status to "not_a_payment".
 - Use null for anything not visible. Do not guess.
-- accountNumber: the 10-digit recipient account number, digits only.
+- counterpartyName: the recipient/beneficiary/account name exactly as written. Look for labels like Recipient, Beneficiary, Account Name, Paid to, Transfer to.
+- accountNumber: the 10-digit recipient account number, digits only. Copy it digit by digit and check each digit once more before answering. Never invent a digit.
 - accountNumberMasked: true if any digit of the account number is hidden (for example with * or x).
 - amount: the transferred amount as digits and a decimal point only, no commas or currency symbol.
 - currency: the ISO code, usually NGN.
+- status: the transaction status if shown ("successful", "pending", "failed"), or "not_a_payment".
 - Do not include bank logos, colours or anything else.`;
 
 type GroqResponse = {

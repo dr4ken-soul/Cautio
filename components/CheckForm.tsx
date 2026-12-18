@@ -122,6 +122,11 @@ export default function CheckForm() {
     if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
       setFileError('We could not read this file. Try a clearer image or a PDF.');
     }
+    if (file.type === 'application/pdf') {
+      setNotice('PDF files are read for their text. A screenshot is more reliable for alerts.');
+    } else {
+      setNotice(null);
+    }
   };
 
   const runCheck = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -203,6 +208,9 @@ export default function CheckForm() {
           settle(0, 'Could not run');
         } else if (!fields.recipientName || !fields.accountNumber) {
           settle(0, 'Could not run');
+          if (!fields.recipientName) {
+            setNotice('We could not read the account name. Paste the payment details as text.');
+          }
         } else {
           const account = await accountWithRetry(
             controller,
