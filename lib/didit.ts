@@ -5,6 +5,8 @@ export type AccountCheckResult = 'match' | 'close_match' | 'no_match' | 'cannot_
 export type AccountCheckResponse = {
   result: AccountCheckResult;
   row: Extract<RowResult, 'Matched' | 'Unclear' | 'Failed' | 'Could not run'>;
+  detail?: string;
+  errorCode?: string;
 };
 
 export function rowForDidit(result: AccountCheckResult): AccountCheckResponse {

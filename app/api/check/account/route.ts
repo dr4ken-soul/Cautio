@@ -25,6 +25,9 @@ export async function POST(request: Request) {
       provider === 'didit'
         ? await checkDiditAccount(name, accountNumber, bankCode)
         : await checkMonnifyAccount(name, accountNumber, bankCode);
+    if (result.row === 'Could not run') {
+      return NextResponse.json({ ...result });
+    }
     return NextResponse.json(result);
   } catch {
     return NextResponse.json({ result: 'cannot_verify', row: 'Could not run' }, { status: 502 });

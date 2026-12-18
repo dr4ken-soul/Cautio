@@ -58,29 +58,31 @@ async function validateOnce(
   bankCode: string,
   fetchImpl: typeof fetch,
 ): Promise<string | null> {
-  const token = await getMonnifyToken(fetchImpl);
+  let token = await getMonnifyToken(fetchImpl);
   const query = new URLSearchParams({ accountNumber, bankCode });
-  const response = await fetchImpl(
-    `${baseUrl()}/api/v2/disbursements/account/validate?${query.toString()}`,
-    {
+  const paths = [
+    '/api/v2/disbursements/account/validate',
+    '/api/v1/disbursements/account/validate',
+  ];
+  for (const path of paths) {
+    let response = await fetchImpl(`${baseUrl()}${path}?${query.toString()}`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
-    },
-  );
-  if (response.status === 401) {
-    cached = null;
-    const fresh = await getMonnifyToken(fetchImpl, true);
-    const retry = await fetchImpl(
-      `${baseUrl()}/api/v2/disbursements/account/validate?${query.toString()}`,
-      { headers: { Authorization: `Bearer ${fresh}` }, cache: 'no-store' },
-    );
-    if (!retry.ok) throw new Error(`Monnify validate failed (${retry.status})`);
-    const retryData = (await retry.json()) as MonnifyValidateResponse;
-    return retryData.responseBody?.accountName ?? null;
+    });
+    if (response.status === 401) {
+      cached = null;
+      token = await getMonnifyToken(fetchImpl, true);
+      response = await fetchImpl(`${baseUrl()}${path}?${query.toString()}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+    }
+    if (response.status === 404) continue;
+    if (!response.ok) throw new Error(`Monnify validate failed (${response.status})`);
+    const data = (await response.json()) as MonnifyValidateResponse;
+    return data.responseBody?.accountName ?? null;
   }
-  if (!response.ok) throw new Error(`Monnify validate failed (${response.status})`);
-  const data = (await response.json()) as MonnifyValidateResponse;
-  return data.responseBody?.accountName ?? null;
+  throw new Error('Monnify validate failed (404)');
 }
 
 export async function checkMonnifyAccount(
@@ -92,8 +94,10 @@ export async function checkMonnifyAccount(
   try {
     const accountName = await validateOnce(accountNumber, bankCode, fetchImpl);
     return mapNames(recipientName, accountName);
-  } catch {
-    return { result: 'cannot_verify', row: 'Could not run' };
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : 'Unknown error';
+    console.error('Account check failed:', detail);
+    return { result: 'cannot_verify', row: 'Could not run', detail };
   }
 }
 

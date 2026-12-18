@@ -440,6 +440,8 @@ Each reason is shown only when it applies. The Clear verdict shows "No risks fou
 
 **Post-build checks:** after the full build and testing, the build agent confirms the Didit bank account check location, the Didit live price and top-up amount, which banks return names in the Monnify sandbox, and the Groq data-retention setting, then asks the user to verify each result (see BUILD_GUIDE section 8).
 
+**Build result (18 December 2026):** Cautio is built and live at https://cautio-nine.vercel.app. Verified in this session: Groq Qwen image extraction returned all fields from a bank-alert image; Monnify sandbox Name Enquiry returned `Matched` for account `0068687503` at bank code `232`; the Didit key is configured and the endpoint is reachable, but the account answered `402` ("not enough credits") until a top-up at https://business.didit.me, so the live Didit result remains a user step. The Didit bank code must be the 6-digit NIP code (Access Bank is `000014`), not Monnify's 3-digit code.
+
 **Assumptions to confirm during build:** the Monnify v2 endpoint and the Didit account check endpoint and request body match their documentation; the Groq model name is live on its platform; Next.js and Tailwind versions are pinned at install.
 
 **Implementation order:** static layout, ledger and verdict with fixed sample data, extraction route, account name route (Monnify in the build), urgency check, verdict logic with tests, error and offline paths, the two static pages, then live testing.

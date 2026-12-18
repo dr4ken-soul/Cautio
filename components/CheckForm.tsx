@@ -60,11 +60,58 @@ export default function CheckForm() {
     setStarted(false);
   }, []);
 
+  const [dragging, setDragging] = useState(false);
+  const [removeDialog, setRemoveDialog] = useState(false);
+  const dropRef = useRef<HTMLLabelElement | null>(null);
+
+  useEffect(() => {
+    const node = dropRef.current;
+    if (!node) return;
+    const prevent = (event: DragEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    const onDragOver = (event: DragEvent) => {
+      prevent(event);
+      if (!running) setDragging(true);
+    };
+    const onDragLeave = (event: DragEvent) => {
+      prevent(event);
+      if (!node.contains(event.relatedTarget as Node | null)) setDragging(false);
+    };
+    const onDrop = (event: DragEvent) => {
+      prevent(event);
+      setDragging(false);
+      if (running) return;
+      const file = event.dataTransfer?.files?.[0] ?? null;
+      if (file) {
+        handleFile(file);
+        if (fileInputRef.current) fileInputRef.current.files = event.dataTransfer?.files ?? null;
+      }
+    };
+    node.addEventListener('dragover', onDragOver);
+    node.addEventListener('dragleave', onDragLeave);
+    node.addEventListener('drop', onDrop);
+    return () => {
+      node.removeEventListener('dragover', onDragOver);
+      node.removeEventListener('dragleave', onDragLeave);
+      node.removeEventListener('drop', onDrop);
+    };
+  });
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
   const handleFile = (file: File | null) => {
     setFileError(null);
     if (!file) {
       setFileName(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
       return;
+    }
+    if (fileInputRef.current && fileInputRef.current.files?.[0] !== file) {
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      fileInputRef.current.files = transfer.files;
     }
     setFileName(file.name);
     if (file.size > 10 * 1024 * 1024) {
@@ -161,12 +208,17 @@ export default function CheckForm() {
 
       if (id !== checkIdRef.current) return;
       try {
-        const urgency = await fetch('/api/check/urgency', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: text.trim().slice(0, 4000) }),
-          signal: controller.signal,
-        });
+        const urgency = await withTimeout(
+          (signal) =>
+            fetch('/api/check/urgency', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text: text.trim().slice(0, 4000) }),
+              signal,
+            }),
+          20_000,
+          controller,
+        );
         if (!urgency.ok) throw new Error('urgency failed');
         const data = (await urgency.json()) as { row: RowResult };
         if (id === checkIdRef.current) settle(2, data.row);
@@ -238,8 +290,14 @@ export default function CheckForm() {
           rows={4}
           className="block w-full resize-none bg-transparent font-mono text-[15px] leading-[22px] outline-none focus-visible:outline-2 focus-visible:outline-ink"
         />
-        <label className="mt-4 flex cursor-pointer items-center justify-center border border-dashed border-ink/40 px-4 py-4 text-sm hover:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
+        <label
+          ref={dropRef}
+          className={`mt-4 flex cursor-pointer items-center justify-center border border-dashed px-4 py-4 text-sm transition-colors duration-[140ms] ${
+            dragging ? 'border-ink bg-ink/5' : 'border-ink/40 hover:border-ink'
+          } focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink`}
+        >
           <input
+            ref={fileInputRef}
             type="file"
             accept={ACCEPTED}
             disabled={running}
@@ -248,6 +306,15 @@ export default function CheckForm() {
           />
           <span className="truncate">{fileName || 'Choose a screenshot or PDF'}</span>
         </label>
+        {fileName && (
+          <button
+            type="button"
+            onClick={() => setRemoveDialog(true)}
+            className="mt-2 text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            Remove file
+          </button>
+        )}
 
         {showBankChoice && (
           <label className="mt-4 block text-sm">
@@ -318,6 +385,41 @@ export default function CheckForm() {
 
       <Ledger rows={rows} empty={!started} />
       {checkDone && !running && <Verdict rows={settledRows} />}
+
+      {removeDialog && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="remove-file-title"
+          className="fixed inset-0 z-20 flex items-center justify-center bg-ink/30 px-6"
+        >
+          <div className="w-full max-w-sm border border-ink bg-paper p-6 text-left">
+            <h2 id="remove-file-title" className="text-lg font-semibold">
+              Remove this file?
+            </h2>
+            <p className="mt-2 text-sm text-ink/75">{fileName} will be removed from this check.</p>
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  handleFile(null);
+                  setRemoveDialog(false);
+                }}
+                className="bg-ink px-4 py-3 text-sm font-medium text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              >
+                Remove file
+              </button>
+              <button
+                type="button"
+                onClick={() => setRemoveDialog(false)}
+                className="px-4 py-3 text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              >
+                Keep file
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -359,12 +461,17 @@ async function accountWithRetry(
 ): Promise<RowResult> {
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      const response = await fetch('/api/check/account', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ recipientName: name, accountNumber, bankCode }),
-        signal: controller.signal,
-      });
+      const response = await withTimeout(
+        (signal) =>
+          fetch('/api/check/account', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ recipientName: name, accountNumber, bankCode }),
+            signal,
+          }),
+        15_000,
+        controller,
+      );
       if (!response.ok) continue;
       const data = (await response.json()) as { row: RowResult };
       if (data.row !== 'Could not run') return data.row;
@@ -373,6 +480,23 @@ async function accountWithRetry(
     }
   }
   return 'Could not run';
+}
+
+async function withTimeout(
+  request: (signal: AbortSignal) => Promise<Response>,
+  ms: number,
+  controller: AbortController,
+): Promise<Response> {
+  const timer = new AbortController();
+  const onAbort = () => timer.abort();
+  controller.signal.addEventListener('abort', onAbort, { once: true });
+  const timeout = setTimeout(() => timer.abort(), ms);
+  try {
+    return await request(timer.signal);
+  } finally {
+    clearTimeout(timeout);
+    controller.signal.removeEventListener('abort', onAbort);
+  }
 }
 
 function isAbortError(error: unknown): boolean {

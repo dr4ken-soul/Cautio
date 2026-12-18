@@ -58,11 +58,11 @@ describe('checkMonnifyAccount', () => {
       '058',
       fakeFetch('Adeola Bank', 200, 500),
     );
-    expect(result).toEqual({ result: 'cannot_verify', row: 'Could not run' });
+    expect(result).toMatchObject({ result: 'cannot_verify', row: 'Could not run' });
   });
 
   it('maps a missing name to Could not run', async () => {
     const result = await checkMonnifyAccount('Adeola Bank', '0123456789', '058', fakeFetch(''));
-    expect(result).toEqual({ result: 'cannot_verify', row: 'Could not run' });
+    expect(result).toMatchObject({ result: 'cannot_verify', row: 'Could not run' });
   });
 });
