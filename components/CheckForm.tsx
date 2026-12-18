@@ -55,6 +55,7 @@ export default function CheckForm() {
     setNotice(null);
     setBankChoice('');
     setShowBankChoice(false);
+    setLastSeen(null);
     setRunning(false);
     setRows([]);
     setCheckDone(false);
@@ -63,6 +64,7 @@ export default function CheckForm() {
 
   const [dragging, setDragging] = useState(false);
   const [removeDialog, setRemoveDialog] = useState(false);
+  const [lastSeen, setLastSeen] = useState<ExtractedFields | null>(null);
   const dropRef = useRef<HTMLLabelElement | null>(null);
 
   useEffect(() => {
@@ -178,6 +180,9 @@ export default function CheckForm() {
       }
       if (id !== checkIdRef.current) return;
 
+      fields = mergeFields(fields, lastSeen);
+      setLastSeen(fields);
+
       if (fields.accountNumberMasked) {
         const pasted = pastedAccountNumber(text);
         if (pasted && fields.recipientName) {
@@ -291,9 +296,17 @@ export default function CheckForm() {
     .filter((row) => row.result !== null)
     .map((row) => row.result as RowResult);
 
+  const hasProgress = started && !running && !checkDone && rows.some((row) => row.result !== null);
+
   return (
     <>
       <Illustration visible={!started} />
+
+      {hasProgress && (
+        <p role="status" className="mt-8 w-full max-w-xl border border-ink/20 px-4 py-3 text-left text-sm">
+          Add the missing details above, then press Check payment again.
+        </p>
+      )}
 
       <form
         onSubmit={runCheck}
@@ -402,6 +415,13 @@ export default function CheckForm() {
 
       <Ledger rows={rows} empty={!started} />
       {checkDone && !running && <Verdict rows={settledRows} />}
+      {hasProgress && <button
+        type="button"
+        onClick={reset}
+        className="mt-6 text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      >
+        Clear
+      </button>}
 
       {removeDialog && (
         <div
@@ -519,4 +539,21 @@ async function withTimeout(
 
 function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError';
+}
+
+export function mergeFields(
+  current: ExtractedFields,
+  previous: ExtractedFields | null,
+): ExtractedFields {
+  if (!previous) return current;
+  return {
+    ...current,
+    recipientName: current.recipientName ?? previous.recipientName,
+    accountNumber: current.accountNumber ?? previous.accountNumber,
+    bankCode: current.bankCode ?? previous.bankCode,
+    bankName: current.bankName ?? previous.bankName,
+    amount: current.amount ?? previous.amount,
+    currency: current.currency ?? previous.currency,
+    accountNumberMasked: current.accountNumberMasked,
+  };
 }
