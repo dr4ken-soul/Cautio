@@ -20,6 +20,13 @@ export function normalizeAccountNumber(value: string | null | undefined): string
   return digits.length === 10 ? digits : null;
 }
 
+export function pastedAccountNumber(text: string): string | null {
+  const labelled =
+    text.match(/(?:account(?: number| no\.?)?|acct|a\/c)\s*[:\-]?\s*(\d{10})\b/i) ??
+    text.match(/\b(\d{10})\b/);
+  return labelled?.[1] ?? null;
+}
+
 export function normalizeAmount(value: string | null | undefined): string | null {
   if (!value) return null;
   const cleaned = value.replace(/[^0-9.]/g, '');

@@ -3,7 +3,7 @@ import { urgencyFor } from '@/lib/urgency';
 import { parsePaymentText } from '@/lib/text-parse';
 import { matchBankCode } from '@/lib/extract';
 import { parseModelJson } from '@/lib/vision';
-import { checkFields, normalizeAccountNumber } from '@/lib/fields';
+import { checkFields, normalizeAccountNumber, pastedAccountNumber } from '@/lib/fields';
 
 describe('urgencyFor', () => {
   it.each(['Please send now', 'URGENT payment', 'last chance to pay', 'hurry up'])(
@@ -79,6 +79,12 @@ describe('field checks', () => {
   it('accepts only 10-digit account numbers', () => {
     expect(normalizeAccountNumber('012-345-6789')).toBe('0123456789');
     expect(normalizeAccountNumber('123')).toBeNull();
+  });
+
+  it('reads a pasted 10-digit account number', () => {
+    expect(pastedAccountNumber('Account Number: 8105673062')).toBe('8105673062');
+    expect(pastedAccountNumber('8105673062')).toBe('8105673062');
+    expect(pastedAccountNumber('no number here')).toBeNull();
   });
 
   it('reports Matched when all four fields are present', () => {

@@ -6,6 +6,7 @@ import Illustration from './Illustration';
 import Ledger, { type LedgerRow } from './Ledger';
 import Verdict from './Verdict';
 import type { ExtractedFields } from '@/lib/fields';
+import { pastedAccountNumber } from '@/lib/fields';
 import type { RowResult } from '@/lib/verdict';
 
 const ACCEPTED = 'image/*,application/pdf';
@@ -510,11 +511,4 @@ async function withTimeout(
 
 function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError';
-}
-
-export function pastedAccountNumber(text: string): string | null {
-  const labelled =
-    text.match(/(?:account(?: number| no\.?)?|acct|a\/c)\s*[:\-]?\s*(\d{10})\b/i) ??
-    text.match(/\b(\d{10})\b/);
-  return labelled?.[1] ?? null;
 }
