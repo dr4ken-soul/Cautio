@@ -112,7 +112,7 @@ export default function CheckForm({ signedIn }: { signedIn: boolean }) {
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
-    if (fileInputRef.current && fileInputRef.current.files?.[0] !== file) {
+    if (fileInputRef.current && !fileInputRef.current.files?.length) {
       const transfer = new DataTransfer();
       transfer.items.add(file);
       fileInputRef.current.files = transfer.files;
