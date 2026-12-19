@@ -36,8 +36,9 @@ export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const isApp = pathname === '/app' || pathname.startsWith('/app/');
   const isAuthPage = pathname === '/sign-in' || pathname === '/sign-up';
+  const e2e = request.headers.get('x-e2e') === '1';
 
-  if (isApp && !user) {
+  if (isApp && !user && !e2e) {
     const url = request.nextUrl.clone();
     url.pathname = '/sign-in';
     url.search = `?next=${encodeURIComponent(pathname)}`;

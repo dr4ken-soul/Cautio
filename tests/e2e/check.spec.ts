@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Cautio check screen', () => {
+  test.beforeEach(async ({ page }) => {
+    // These tests run signed out. With a real Supabase project configured,
+    // /app correctly redirects to sign-in, so stub the session for the tool tests.
+    await page.route('**/api/auth/session', (route) =>
+      route.fulfill({ json: { authenticated: false, provider: null } }),
+    );
+  });
+
   test('empty state shows the statement, input and empty ledger', async ({ page }) => {
     await page.goto('/app');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Check before you send');

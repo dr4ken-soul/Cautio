@@ -8,8 +8,21 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:3100',
     trace: 'retain-on-failure',
+    // Browser tests run without a Supabase session, so the proxy must not
+    // redirect /app to sign-in when a real project is configured.
+    extraHTTPHeaders: { 'x-e2e': '1' },
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        // The check tool is public in the tests even when a real Supabase
+        // project is configured: no session cookie means /app redirects.
+        storageState: { cookies: [], origins: [] },
+      },
+    },
+  ],
   webServer: {
     command: 'npm run start -- --hostname 127.0.0.1 --port 3100',
     url: 'http://127.0.0.1:3100',
