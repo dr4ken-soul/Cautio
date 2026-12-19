@@ -23,7 +23,8 @@ type MonnifyValidateResponse = {
 let cached: MonnifyToken | null = null;
 
 function baseUrl(): string {
-  return (process.env.MONNIFY_BASE_URL || 'https://sandbox.monnify.com').replace(/\/$/, '');
+  // The build only ever calls Monnify's sandbox; live use needs business documents.
+  return 'https://sandbox.monnify.com';
 }
 
 export async function getMonnifyToken(

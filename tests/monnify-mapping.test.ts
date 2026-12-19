@@ -31,7 +31,6 @@ function fakeFetch(name: string, loginStatus = 200, validateStatus = 200): typeo
 beforeEach(() => {
   process.env.MONNIFY_API_KEY = 'test-api-key';
   process.env.MONNIFY_SECRET_KEY = 'test-secret';
-  process.env.MONNIFY_BASE_URL = 'https://sandbox.monnify.com';
   clearMonnifyTokenCache();
 });
 

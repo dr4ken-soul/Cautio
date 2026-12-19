@@ -50,7 +50,7 @@ export async function checkDiditAccount(
   if (!apiKey) {
     return { result: 'cannot_verify', row: 'Could not run', detail: 'DIDIT_API_KEY is missing' };
   }
-  const base = (process.env.DIDIT_BASE_URL || 'https://verification.didit.me').replace(/\/$/, '');
+  const base = 'https://verification.didit.me';
   try {
     const nipCode = await resolveNipCode(bankCode, apiKey, base, fetchImpl);
     const response = await fetchImpl(`${base}/v3/bank/account-check/`, {
