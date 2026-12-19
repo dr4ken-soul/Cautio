@@ -3,30 +3,8 @@ import { parsePaymentText } from './text-parse';
 import { extractFromImage, extractFromPdfText, type VisionFields } from './vision';
 import type { ExtractedFields } from './fields';
 import { extractText, getDocumentProxy } from 'unpdf';
-
-type Bank = { code: string; name: string };
-
-let banksCache: Bank[] | null = null;
-
-async function loadBanks(): Promise<Bank[]> {
-  if (!banksCache) {
-    const data = await import('@/data/banks.json');
-    banksCache = data.default as Bank[];
-  }
-  return banksCache;
-}
-
-export function matchBankCode(banks: Bank[], bankName: string | null | undefined): string | null {
-  if (!bankName) return null;
-  const query = bankName.toUpperCase().replace(/\s+/g, ' ').trim();
-  const exact = banks.find((bank) => bank.name.toUpperCase() === query);
-  if (exact) return exact.code;
-  const contained = banks.find(
-    (bank) =>
-      bank.name.toUpperCase().includes(query) || query.includes(bank.name.toUpperCase()),
-  );
-  return contained?.code ?? null;
-}
+import { matchBankCode } from './banks';
+import banksData from '@/data/banks.json';
 
 async function toExtracted(
   partial: {
@@ -39,11 +17,10 @@ async function toExtracted(
   },
   source: 'text' | 'image',
 ): Promise<ExtractedFields> {
-  const banks = await loadBanks();
   return {
     recipientName: cleanName(partial.recipientName) || null,
     accountNumber: normalizeAccountNumber(partial.accountNumber),
-    bankCode: matchBankCode(banks, partial.bankName),
+    bankCode: matchBankCode(banksData, partial.bankName),
     bankName: partial.bankName,
     amount: partial.amount,
     currency: (partial.currency ?? 'NGN').toUpperCase(),

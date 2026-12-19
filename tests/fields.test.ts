@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { urgencyFor } from '@/lib/urgency';
 import { parsePaymentText } from '@/lib/text-parse';
-import { matchBankCode } from '@/lib/extract';
+import { matchBankCode } from '@/lib/banks';
 import { parseModelJson } from '@/lib/vision';
 import { checkFields, normalizeAccountNumber, pastedAccountNumber } from '@/lib/fields';
 

@@ -525,7 +525,7 @@ Each reason is shown only when it applies. The Clear verdict shows "No risks fou
 
 ## 13. Open items and handoff notes
 
-**Resolved:** the masked-account message (approved), check labels, upload label, reset label, empty and error messages, both page texts, the alt text, the Review colour (`#806020`, 5.20:1 on paper), the contrast ratios, the font licences, the Monnify sandbox name check (OPay and UBA confirmed), the Didit endpoint, and the Qwen image input (confirmed on Groq's playground with the illustration and one OPay alert, 7 of 8 fields correct).
+**Resolved:** the masked-account message (approved), check labels, upload label, reset label, empty and error messages, both page texts, the alt text, the Review colour (`#806020`, 5.20:1 on paper), the contrast ratios, the font licences, the Monnify sandbox name check (OPay and UBA confirmed), the Didit endpoint, and the Qwen image input (confirmed on Groq's playground with the illustration and one OPay alert, all 9 fields correct).
 
 **Post-build checks:** after the full build and testing, the build agent confirms the Didit bank account check location, the Didit live price and top-up amount, and which banks return names in the Monnify sandbox, then asks the user to verify each result (see BUILD_GUIDE section 8).
 
@@ -536,7 +536,7 @@ Each reason is shown only when it applies. The Clear verdict shows "No risks fou
 
 Next.js, Tailwind and Supabase package versions are pinned at install.
 
-Supabase Auth and the Gmail email setup, sessions, the Supabase schema and saved checks, the history page, the sign-in, sign-up and password reset pages,
+Supabase Auth and the Gmail email setup, sessions, the Supabase schema and saved checks, the history page, and the sign-in, sign-up and password reset pages are added by `CHANGE_002_accounts_history_and_app.md`.
 
 ## 14. Spec completeness check
 
