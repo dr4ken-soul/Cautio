@@ -12,8 +12,9 @@ export default function Privacy() {
       </h1>
       <div className="mt-8 space-y-5 text-base leading-7">
         <p>
-          <strong>In short:</strong> Cautio reads four details to run your check. It does not
-          store them, and it does not keep your screenshots.
+          <strong>In short:</strong> Cautio reads four details to run your check. Unsaved checks
+          are not stored. A check is saved only when you choose to save it, and screenshots are
+          never kept.
         </p>
         <p>
           <strong>What we read.</strong> We read only the recipient name, account number, bank
@@ -26,9 +27,11 @@ export default function Privacy() {
           again. We never write a screenshot to disk or to a database.
         </p>
         <p>
-          <strong>What we keep.</strong> We do not keep your screenshot, and the AI providers do
-          not keep it after processing. Cautio stores no account, no payment history and no record
-          of a check once it is finished. It uses no cookies and no analytics.
+          <strong>What we keep.</strong> When you sign up, we keep your email address and a
+          password stored in a secure form, so you can sign in. We keep the checks you choose to
+          save, so you can see your history. We keep the four details and the verdict, never the
+          screenshot. You can delete any saved check. Cautio uses cookies to keep you signed in,
+          and no analytics.
         </p>
         <p>
           <strong>Who processes your details.</strong> Two kinds of third-party service handle
@@ -46,22 +49,23 @@ export default function Privacy() {
         </ul>
         <p>Both may process data outside Nigeria.</p>
         <p>
-          <strong>How long we keep it.</strong> Nothing is kept after your check. Your details
-          stay only on your screen until you clear them or leave the page.
+          Service providers that run our database, sign-in and email handle your account and the
+          checks you choose to save, and only for those purposes.
+        </p>
+        <p>
+          <strong>How long we keep it.</strong> Saved checks stay until you delete them. Checks
+          you do not save are not kept after you clear them or leave the page.
         </p>
         <p>
           <strong>Your rights.</strong> Under the Nigeria Data Protection Act, 2023, you can ask
           what personal data we hold about you, ask us to correct it, or ask us to delete it.
-          Cautio keeps nothing after a check, so there is usually nothing to correct or delete. If
-          you believe we hold something, write to us, and you can also complain to the Nigeria
-          Data Protection Commission.
+          Unsaved checks are kept nowhere, and you can delete any saved check at any time. If you
+          believe we hold something, write to us, and you can also complain to the Nigeria Data
+          Protection Commission.
         </p>
         <p>
           <strong>Questions about your data:</strong>{' '}
-          <a
-            href="mailto:web3psycho000@gmail.com"
-            className="underline underline-offset-4"
-          >
+          <a href="mailto:web3psycho000@gmail.com" className="underline underline-offset-4">
             web3psycho000@gmail.com
           </a>
         </p>

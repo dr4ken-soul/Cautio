@@ -5,9 +5,10 @@ import banks from '@/data/banks.json';
 import Illustration from './Illustration';
 import Ledger, { type LedgerRow } from './Ledger';
 import Verdict from './Verdict';
+import SaveCheckButton from './SaveCheckButton';
 import type { ExtractedFields } from '@/lib/fields';
 import { pastedAccountNumber } from '@/lib/fields';
-import type { RowResult } from '@/lib/verdict';
+import { verdictFor, type RowResult } from '@/lib/verdict';
 
 const ACCEPTED = 'image/*,application/pdf';
 const EMPTY_ROWS: LedgerRow[] = [
@@ -16,7 +17,7 @@ const EMPTY_ROWS: LedgerRow[] = [
   { label: 'Urgency language', result: null, pending: true },
 ];
 
-export default function CheckForm() {
+export default function CheckForm({ signedIn }: { signedIn: boolean }) {
   const [text, setText] = useState('');
   const [fileName, setFileName] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -150,6 +151,7 @@ export default function CheckForm() {
     setRunning(true);
     setCheckDone(false);
     setRows(EMPTY_ROWS);
+    verdictId.current = crypto.randomUUID();
 
     const id = ++checkIdRef.current;
     const controller = new AbortController();
@@ -300,6 +302,22 @@ export default function CheckForm() {
     .filter((row) => row.result !== null)
     .map((row) => row.result as RowResult);
 
+  const verdictWord = verdictFor(settledRows);
+  const verdictId = useRef<string>(crypto.randomUUID());
+  const savePayload =
+    checkDone && !running && verdictWord && lastSeen
+      ? {
+          clientId: verdictId.current,
+          recipientName: lastSeen.recipientName ?? '',
+          accountNumber: lastSeen.accountNumber ?? '',
+          bankName: lastSeen.bankName ?? '',
+          bankCode: lastSeen.bankCode,
+          amount: lastSeen.amount ?? '',
+          currency: lastSeen.currency,
+          verdict: verdictWord,
+        }
+      : null;
+
   const hasProgress = started && !running && !checkDone && rows.some((row) => row.result !== null);
 
   return (
@@ -419,6 +437,7 @@ export default function CheckForm() {
 
       <Ledger rows={rows} empty={!started} />
       {checkDone && !running && <Verdict rows={settledRows} />}
+      {savePayload && <SaveCheckButton check={savePayload} signedIn={signedIn} />}
       {hasProgress && <button
         type="button"
         onClick={reset}

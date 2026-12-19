@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.describe('Cautio check screen', () => {
   test('empty state shows the statement, input and empty ledger', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/app');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Check before you send');
     await expect(page.getByLabel('Payment details')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Check payment' })).toBeVisible();
@@ -10,7 +10,7 @@ test.describe('Cautio check screen', () => {
   });
 
   test('empty submit shows the approved message', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/app');
     await page.getByRole('button', { name: 'Check payment' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'Paste the payment details or upload a file.' })).toBeVisible();
   });
@@ -31,7 +31,7 @@ test.describe('Cautio check screen', () => {
         },
       });
     });
-    await page.goto('/');
+    await page.goto('/app');
     await page.getByLabel('Payment details').fill('Recipient: Adeola Bank\nAccount: 0123456789');
     await page.getByRole('button', { name: 'Check payment' }).click();
     await expect(page.getByRole('button', { name: 'Cancel check' })).toBeVisible();
@@ -44,7 +44,7 @@ test.describe('Cautio check screen', () => {
 
   test('Clear verdict', async ({ page }) => {
     await mockRoutes(page, { account: 'Matched', urgency: 'Matched' });
-    await page.goto('/');
+    await page.goto('/app');
     await page.getByLabel('Payment details').fill('Recipient: Adeola Bank\nAccount: 0123456789\nBank: GTBank\nAmount: NGN 2500');
     await page.getByRole('button', { name: 'Check payment' }).click();
     await expect(page.locator('div[role="status"] p')).toHaveText('Clear');
@@ -53,7 +53,7 @@ test.describe('Cautio check screen', () => {
 
   test('Review verdict', async ({ page }) => {
     await mockRoutes(page, { account: 'Unclear', urgency: 'Matched' });
-    await page.goto('/');
+    await page.goto('/app');
     await page.getByLabel('Payment details').fill('Recipient: Adeola Bank\nAccount: 0123456789\nBank: GTBank\nAmount: NGN 2500');
     await page.getByRole('button', { name: 'Check payment' }).click();
     await expect(page.getByText('Review', { exact: true })).toBeVisible();
@@ -61,7 +61,7 @@ test.describe('Cautio check screen', () => {
 
   test('Stop verdict', async ({ page }) => {
     await mockRoutes(page, { account: 'Failed', urgency: 'Matched' });
-    await page.goto('/');
+    await page.goto('/app');
     await page.getByLabel('Payment details').fill('Recipient: Adeola Bank\nAccount: 0123456789\nBank: GTBank\nAmount: NGN 2500');
     await page.getByRole('button', { name: 'Check payment' }).click();
     await expect(page.getByText('Stop', { exact: true })).toBeVisible();
@@ -69,7 +69,7 @@ test.describe('Cautio check screen', () => {
   });
 
   test('offline keeps input and shows the notice', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/app');
     await page.getByLabel('Payment details').fill('Recipient: Adeola Bank');
     await page.context().setOffline(true);
     await page.getByRole('button', { name: 'Check payment' }).click();
@@ -79,7 +79,7 @@ test.describe('Cautio check screen', () => {
   });
 
   test('upload over 10 MB shows the approved message', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/app');
     await page.setInputFiles('input[type="file"]', {
       name: 'big.png',
       mimeType: 'image/png',
@@ -89,7 +89,7 @@ test.describe('Cautio check screen', () => {
   });
 
   test('unreadable file shows the approved message', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/app');
     await page.setInputFiles('input[type="file"]', {
       name: 'notes.txt',
       mimeType: 'text/plain',
@@ -100,7 +100,7 @@ test.describe('Cautio check screen', () => {
 
   test('Clear resets the form and the ledger', async ({ page }) => {
     await mockRoutes(page, { account: 'Matched', urgency: 'Matched' });
-    await page.goto('/');
+    await page.goto('/app');
     await page.getByLabel('Payment details').fill('Recipient: Adeola Bank\nAccount: 0123456789\nBank: GTBank\nAmount: NGN 2500');
     await page.getByRole('button', { name: 'Check payment' }).click();
     await expect(page.locator('div[role="status"] p')).toHaveText('Clear');

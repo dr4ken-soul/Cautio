@@ -6,7 +6,7 @@
 - **Date:** December 2026
 - **Status:** Approved at Gate 9; updated for the Monnify build route and the Didit live route
 - **Related spec:** `FRONTEND_SPEC.md` (visual, copy and interaction contract)
-- **Repository:** https://github.com/dr4ken-soul/Cautio (created at or after kickoff on 7 December 2026)
+- **Repository:** https://github.com/dr4ken-soul/Cautio (created for this build)
 
 ### Decisions and evidence
 
@@ -34,7 +34,7 @@
         +----------------------------->  [Monnify sandbox Name Enquiry, build]  or  [Didit account check, live]  (name, account number, bank code)
 ```
 
-This application owns the check flow, verdict logic and display. It does not own bank accounts, payments or any user record. The vision providers, Monnify and Didit are external. Nothing is stored after a check.
+This application owns the check flow, verdict logic and display, and the saved-checks history (CHANGE_002). Sign-in sessions are handled by Supabase Auth. It does not own bank accounts or payments. Unsaved checks are stored nowhere. The vision providers, Monnify, Didit, Supabase (database and sign-in) and Gmail (confirmation and reset emails) are external.
 
 ## 2. Product structure
 
@@ -44,7 +44,20 @@ This application owns the check flow, verdict logic and display. It does not own
 cautio/
 ├── app/
 │   ├── layout.tsx              Fonts, grain, header and footer
-│   ├── page.tsx                Check screen (/)
+│   ├── page.tsx                Landing page (/); approved sections, copy in PAGE_COPY.md
+│   ├── app/page.tsx            Check tool (/app), signed in only
+│   ├── app/history/page.tsx    Saved checks (/app/history), signed in only
+│   ├── app/account/page.tsx    Account: email, sign out, delete account (/app/account)
+│   ├── api/account/route.ts    DELETE the account and its saved checks (server only)
+│   ├── sign-in/page.tsx        Sign in (/sign-in)
+│   ├── sign-up/page.tsx        Create account (/sign-up)
+│   ├── forgot-password/page.tsx  Reset request (/forgot-password)
+│   ├── reset-password/page.tsx   New password (/reset-password)
+│   ├── middleware.ts           Refreshes the Supabase session cookie
+│   ├── auth/callback/route.ts  Completes email confirmation, reset and Google sign-in
+│   ├── api/auth/session/route.ts  GET session status (no owner data)
+│   ├── api/history/route.ts    GET list, POST save (signed in)
+│   ├── api/history/[id]/route.ts  DELETE one saved check (signed in)
 │   ├── how-it-works/page.tsx   (/how-it-works)
 │   ├── privacy/page.tsx        (/privacy)
 │   └── api/
@@ -65,10 +78,15 @@ cautio/
 │   ├── monnify.ts              Monnify Name Enquiry client (build, sandbox)
 │   ├── vision.ts               Provider selection and calls
 │   ├── urgency.ts              Rule list for pressure language
-│   └── fields.ts               Field validation
+│   ├── fields.ts               Field validation
+│   ├── supabase.ts             Server-only Supabase client
+│   ├── supabase-browser.ts     Browser Supabase client (anon key)
+│   ├── auth.ts                 Current user check (supabase.auth.getUser) and owner ID
+│   └── banks.ts                Bank name to NIP code lookup from BANK_LIST.md
 ├── public/
 │   ├── grain-tile.png
 │   ├── cautio-logo.png         Supplied symbol, recoloured to ink #1C1B19 by CSS mask
+│   ├── hero-cautio.jpg          Landing hero background (CHANGE_002 Revision C)
 │   ├── cautio-gate-illustration.jpg  Supplied illustration (raster)
 │   └── (favicon: cautio-favicon.png in app/)
 ├── tests/
@@ -83,7 +101,13 @@ cautio/
 
 | Route | Renders | Data | Notes |
 |---|---|---|---|
-| `/` | `page.tsx` (client check flow) | None on load | Empty state on every load |
+| `/` | `page.tsx` (landing) | None | Approved sections; copy in PAGE_COPY.md |
+| `/app` | `app/page.tsx` (check tool) | None on load | Requires session; empty state on every load |
+| `/app/history` | `app/history/page.tsx` | Saved checks for the owner | Requires session |
+| `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` | Client pages with Supabase Auth | None | Sign-in and sign-up redirect to `/app` when signed in |
+| `/auth/callback` | Route handler | Auth code from the email link or Google | Completes the session, then redirects |
+| `GET /api/auth/session` | Route handler | Session cookie | Returns `authenticated` and `provider` only |
+| `POST /api/history`, `GET /api/history`, `DELETE /api/history/<id>` | Route handlers | Supabase `saved_checks` | Owner from the verified cookie only |
 | `/how-it-works` | Static page | None | Copy approved (PAGE_COPY.md) |
 | `/privacy` | Static page | None | Copy approved (PAGE_COPY.md) |
 | `POST /api/extract` | JSON | Text or image | Returns four fields |
@@ -102,6 +126,9 @@ cautio/
    -> step 1: POST /api/extract
         error -> upload message or "Paste the payment details", stop
         success -> fields returned, screenshot deleted on the server
+   -> bank code: `bankCode` is looked up from `bankName` in BANK_LIST.md (lib/banks.ts).
+        no match -> ask the user to choose the bank (approved message, PAGE_COPY.md), stop until chosen
+   -> accountNumberMasked true -> ask the user for the full 10-digit number (approved message, PAGE_COPY.md), stop until given
    -> step 2: POST /api/check/account
         match -> Matched row
         close_match -> Unclear row
@@ -139,6 +166,8 @@ No gesture is needed for any action.
 | Step results | `Ledger` (from `CheckForm`) | React state, one entry per row | Until Clear or refresh | None |
 | Verdict | `Verdict` (derived) | Computed from step results by `lib/verdict.ts` | Derived each render | None |
 | Running flag | `CheckForm` | React state | One check | None |
+| Saved checks | Supabase `saved_checks` (server) | Database | Until the user deletes them | Supabase (CHANGE_002 section 6) |
+| Session status | Header | `GET /api/auth/session` (server cookie is the source of truth) | Until the cookie expires or is cleared | Supabase Auth session cookies |
 | Abort controller | `CheckForm` | Ref | One check | None |
 | Online status | `CheckForm` | `navigator.onLine` plus fetch errors | Session | None |
 
@@ -162,8 +191,8 @@ No gesture is needed for any action.
 ```json
 {
   "recipientName": "string, 2 to 120 characters, or null",
-  "accountNumber": "string, exactly 10 digits, or null",
-  "bankCode": "string, 3 digits, or null",
+  "accountNumber": "string: exactly 10 digits, or the masked form with asterisks when accountNumberMasked is true, or null",
+  "bankCode": "string, the NIP bank code from BANK_LIST.md (3 to 6 digits as listed), or null",
   "bankName": "string, or null",
   "amount": "string, decimal, or null",
   "currency": "NGN",
@@ -227,14 +256,17 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 | Monnify Name Enquiry (build, sandbox) | Confirm the account name | Account number, bank code | Account name, then Cautio maps it to a result | `MONNIFY_API_KEY`, `MONNIFY_SECRET_KEY` (server only) | One retry, then "Could not run" |
 | Didit account check (live) | Confirm the account name | Name, account number, bank code | Match result | `DIDIT_API_KEY` (server only) | One retry, then "Could not run" |
 | Vercel | Hosting | Pages and API traffic | None stored by the app | Vercel project | Platform default |
+| Supabase Auth | Authentication | Email and password, or Google | Session and user ID | `NEXT_PUBLIC_SUPABASE_ANON_KEY` (browser, public); `SUPABASE_SERVICE_ROLE_KEY` (server only) | Wrong details or unconfirmed email: message on the page (copy approved in PAGE_COPY.md) |
+| Gmail SMTP | Email | Sign-up confirmation and password reset emails | Delivery status only | User's Gmail address and app password (server only) | Send fails: sign-up or reset shows a message (copy approved in PAGE_COPY.md); retry from the page |
+| Supabase | Database | Saved checks (owner ID, four fields, verdict) when the user saves | Saved rows for the owner | `SUPABASE_SERVICE_ROLE_KEY` (server only) | Save fails: verdict kept, inline message; list fails: retry message |
 
 - **Permissions:** none requested from the browser. File input only, for the file the user chooses.
-- **Data collected:** the four fields, only for the duration of a check.
-- **Sensitive data handling:** the screenshot is read once, then deleted from server memory. The four fields are held in client memory until Clear or refresh. Nothing is written to disk or a database.
-- **Retention and deletion:** nothing is kept after a check. The Groq and Cloudflare routes use zero data retention.
-- **Analytics and cookies:** none.
+- **Data collected:** the four fields for the duration of a check. When the user chooses to save a check, the four fields and the verdict are stored in Supabase (CHANGE_002 Revision A.6). Account details (email, and a password stored in a secure form) are held by Supabase Auth.
+- **Sensitive data handling:** the screenshot is read once, then deleted from server memory. The four fields are held in client memory until Clear or refresh. Nothing is written to disk. Saved checks are written to the Supabase database only when the user saves them.
+- **Retention and deletion:** unsaved checks are kept nowhere. Saved checks are kept until the user deletes them (CHANGE_002 section 8). The Groq and Cloudflare routes use zero data retention, switched on at the account level by the user.
+- **Analytics:** none. **Cookies:** Supabase Auth session cookies only (CHANGE_002 section 5).
 - **External navigation:** none.
-- **Secrets:** all keys live in Vercel environment variables and `.env.local`. `.env.local` is ignored by git.
+- **Secrets:** all keys live in Vercel environment variables and `.env.local`, including `SUPABASE_SERVICE_ROLE_KEY` (CHANGE_002 Revision A.9). `.env.local` is ignored by git.
 
 ## 7. Component and code organisation
 
@@ -244,6 +276,13 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 | `Ledger` | Displays rows and their settle animation | Step results | Rows | `CheckForm` |
 | `Verdict` | Displays verdict word and reasons | Rows | Verdict | Derived |
 | `Illustration` | img element for the supplied JPG in the empty-state slot | Running flag | img | None |
+| `CheckForm`, `Ledger`, `Verdict`, `Header`, `Footer` | Check tool components (unchanged) | As above | As above | As above |
+| `/app/history` components (`SavedList`, `SavedDetail`, `DeleteDialog`) | Saved checks list, detail, delete confirmation | Owner's rows from `GET /api/history` | Delete request | Selected id from the URL |
+| `SaveCheckButton` | Saves one verdict once, using `clientId` | Verdict, four fields | Saved state | Itself |
+| `SessionStatus` | Shows "Checking account..." or "Account connected" from `GET /api/auth/session` | Session response | Status text | Itself |
+| `lib/supabase.ts` | Server-only Supabase client | Environment variables | Client | Server |
+| `lib/auth.ts` | Current user check and owner ID | Request cookies | User ID | Server |
+| `lib/banks.ts` | Bank name to NIP code | Bank name | Code or none | Pure |
 | `lib/verdict.ts` | Verdict rules | Rows | Verdict | Pure |
 | `lib/didit.ts` | Didit request and result mapping (live) | Three values | Result | None |
 | `lib/monnify.ts` | Monnify login, token cache, Name Enquiry and mapping (build) | Three values | Result | None |
@@ -251,7 +290,6 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 | `lib/urgency.ts` | Pressure-language rules | Text | Result | None |
 
 - **Reuse:** none. The app is small and has no shared component library.
-- **Canvas, WebGL, media lifecycle:** none.
 - **Form and validation owner:** `CheckForm` and `lib/fields.ts`.
 - **Error boundary:** one boundary at the root layout, showing the approved upload message style text, "Something went wrong. Your details are kept, so try again." (approved at Gate 4).
 
@@ -280,6 +318,8 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 | `react`, `react-dom` | Runtime | UI | Required by Next.js | Pinned at install | Project |
 | `tailwindcss` | Build | Styling | Gate 8 choice | Pinned at install | Project; `app/globals.css` |
 | `vitest` | Dev | Unit tests for verdict, Didit and Monnify mapping | Automated tests chosen at Gate 8 | Pinned at install | Dev dependency; `vitest.config.ts` |
+| `@supabase/ssr` | Runtime | Session cookies in Next.js (server and browser) | CHANGE_002 Revision A | Pinned at install after the package docs are read | Project; `package.json` |
+| `@supabase/supabase-js` | Runtime | Saved checks and accounts from the server | CHANGE_002 decision | Pinned at install | Project; server code only |
 | `@playwright/test` | Dev | Browser tests for the check flow | Automated tests chosen at Gate 8 | Pinned at install | Dev dependency; `playwright.config.ts` |
 | Instrument Sans | Font | Text | Gate 6 choice | Current release | `public/fonts`; SIL Open Font License 1.1, confirmed |
 | IBM Plex Mono | Font | Numbers and ledger | Gate 6 choice | Current release | `public/fonts`; SIL Open Font License 1.1, confirmed; unmodified, under its reserved name |
@@ -288,8 +328,11 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 | Groq | External service | Primary vision provider | Gate 8 choice | Preview model | Account; ZDR on |
 | Cloudflare Workers AI | External service | Optional alternative vision provider | Gate 8 choice | Live docs | Account; Meta licence agreed once |
 | Vercel | Hosting | Deployment | Gate 8 choice | Free plan | Project; environment variables |
+| Supabase Auth | External service | Sign-in: email and password, and Google | CHANGE_002 Revision A | Live docs | User's Supabase project; anon key (browser), service role key (server only) |
+| Gmail SMTP | External service | Sign-up confirmation and password reset emails | CHANGE_002 Revision A.7 | Live docs | User's Gmail; app password (server only) |
+| Supabase | External service | Saved checks and accounts (Postgres) | CHANGE_002 decision | Live docs | User's project; `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (server only) |
 
-**Not installed, and why:** an icon package (the only graphic is a supplied image), a motion library (CSS keyframes are enough), Figma MCP and Blender MCP (the illustration is hand-coded), a database (nothing is stored), an analytics package (none is wanted).
+**Not installed, and why:** an icon package (the only graphic is a supplied image), a motion library (CSS keyframes are enough), Figma MCP (the illustration is supplied as an image), an analytics package (none is wanted).
 
 ## 11. Loading, failure and lifecycle
 
@@ -303,6 +346,11 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 | Cancel | Immediate | None | None | Aborts active request; clears timers |
 | Unmount or route change mid-check | None | None | None | Aborts request, clears timers and animations |
 | Grain tile | Preloaded with the page | Missing: plain paper | Plain paper | None |
+| Sign-in and sign-up (`/sign-in`, `/sign-up`) | "Checking account..." while Supabase Auth answers | Wrong details or unconfirmed email: message beside the form (copy approved in PAGE_COPY.md) | Form stays available | One request at a time |
+| Session status (`GET /api/auth/session`) | "Checking account..." | Error: status stays unknown and is rechecked on focus | Signed-out links shown | Rechecked on reload, route change, other tab, focus |
+| Saved checks list (`GET /api/history`) | Loading state (copy approved in PAGE_COPY.md) | Error: retry message (copy approved in PAGE_COPY.md) | Empty list shown with the retry | Retry on demand |
+| Save check (`POST /api/history`) | Button shows saving state | Error: verdict kept, inline message (copy approved in PAGE_COPY.md) | Button returns to "Save check" | Same `clientId` makes retry safe |
+| Delete check (`DELETE /api/history/<id>`) | Dialog shows progress | Error: row kept, message (copy approved in PAGE_COPY.md) | Row stays | Retry on demand |
 
 - **Stale responses:** each check has an identifier. A response from an older check is ignored when a newer check has started.
 - **Screenshot deletion:** on the server, the image buffer is released once the four fields are returned. No file is written.
@@ -324,6 +372,11 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 | 11 | Set ACCOUNT_CHECK_PROVIDER to `didit`, then run one live check | 7 | Live account result | Didit live key after a top-up (user step) |
 | 12 | Playwright tests, manual checks on phone and desktop | 9 and 10 | Tests pass; manual checks recorded | `@playwright/test` |
 | 13 | Deployment to Vercel | 12 | Live URL | Vercel project |
+| 14 | Supabase Auth: sign-up, confirmation, sign-in, reset, Google, sessions, `/api/auth/session`, sign-out | 5 | Each works on the deployed URL | Supabase project; Gmail app password; Google Cloud client (optional) |
+| 15 | Supabase schema (CHANGE_002 section 6) and saved checks | 14 | Save, list and delete work for the owner only | Supabase project; `@supabase/supabase-js` |
+| 16 | `/app/history` | 15 | List, detail and delete work | None |
+| 17 | `/sign-in` and `/sign-up` | 14 | Redirects and copy as approved | None |
+| 18 | Landing page at `/` | Approval of its sections (questions file) | Sections as approved | None |
 
 ## 13. Acceptance criteria
 
@@ -332,7 +385,10 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 - [ ] The verdict rules are covered by unit tests for every combination of rows.
 - [ ] Didit mapping is covered by unit tests for all four results.
 - [ ] Cancel, offline, clear and retry behave as specified in `FRONTEND_SPEC.md` Section 7.
-- [ ] The screenshot is not written to disk, and no database is used.
+- [ ] `/app` and `/app/history` redirect signed-out visitors. `/sign-in` and `/sign-up` redirect signed-in visitors.
+- [ ] Each server route returns only the owner's rows, taken from the verified cookie. Other owners' rows are never returned.
+- [ ] `GET /api/auth/session` never returns an owner ID, email, claim or token.
+- [ ] The screenshot is not written to disk. The database holds saved checks only, and only after the user saves them.
 - [ ] Keys are absent from client code. Verified by searching the build output.
 - [ ] Browser tests cover the empty, running, Clear, Review, Stop and cancel states.
 - [ ] Manual checks on phone and desktop are recorded.
@@ -346,9 +402,11 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 - **Monnify build flow:** POST `https://sandbox.monnify.com/api/v1/auth/login` with Basic auth (`apiKey:secretKey`); the token is in `responseBody.accessToken`. Cache the token until it expires, and log in again once if a call returns 401. Then GET `https://sandbox.monnify.com/api/v2/disbursements/account/validate?accountNumber=...&bankCode=...` with `Authorization: Bearer <token>`. The name is in `responseBody.accountName`.
 - **Monnify mapping (Cautio's own rule):** normalise both names by uppercasing, collapsing spaces and removing punctuation. `match` when the names are equal; `close_match` when at least one typed word of two or more letters appears in the returned name; `no_match` when none does; `cannot_verify` when the call fails or no name is returned.
 - **Confirmed from Didit's docs:** endpoint `POST https://verification.didit.me/v3/bank/account-check/`, header `x-api-key`, body with `country` (`NGA`), `account` (`bank_code`, `account_number`) and `holder.full_name`. Each answered check is billed once; error responses are not billed; the endpoint shares a limit of 300 requests per minute per key.
+<!-- BEGIN:preserved-build-record -->
 - **Build result (18 December 2026):** built and live at https://cautio-nine.vercel.app. Groq image extraction, Monnify sandbox Name Enquiry and the production routes were verified. The Didit account check requires the 6-digit NIP bank code and a funded account; it returned `402` (not enough credits) on the supplied key, with the top-up at https://business.didit.me left to the user.
+<!-- END:preserved-build-record -->
 - **Remaining:** library versions are pinned at install.
-- **Deferred scope:** accounts, history, notifications, other languages.
+- **Deferred scope:** notifications, saved payees, other languages.
 - **Research sources and dates:** Groq vision documentation; Groq data controls; Cloudflare Workers AI data usage and model page; Didit bank verification docs; Didit pricing feed. Dates are the dates each page was read during Gates 8 and 9.
 - **User approval status:** approved at Gate 9. Updated afterwards for the Monnify build route and the Didit live route, both approved by the user.
 - **Next action:** the build agent starts the implementation sequence in Section 12.
