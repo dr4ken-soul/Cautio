@@ -79,9 +79,6 @@ export default function SessionStatus({ variant }: { variant: 'public' | 'app' }
       <span className="font-mono text-[13px] leading-[18px] uppercase tracking-[0.12em]">
         Account connected
       </span>
-      <Link href="/app/account" className="underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
-        Account
-      </Link>
       <button
         type="button"
         onClick={signOut}

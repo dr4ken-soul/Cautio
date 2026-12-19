@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import type { SavedCheck } from '@/components/SaveCheckButton';
 
 type Row = SavedCheck & {
@@ -147,18 +148,26 @@ export default function HistoryClient() {
               <div><dt className="inline text-ink/75">Amount: </dt><dd className="inline">{current.currency} {current.amount}</dd></div>
               <div><dt className="inline text-ink/75">Saved: </dt><dd className="inline">{new Date(current.createdAt).toLocaleString()}</dd></div>
             </dl>
+            <div className="mt-6 flex flex-wrap gap-4">
+              <Link
+                href={`/app?id=${current.id}`}
+                className="text-sm underline underline-offset-4"
+              >
+                Check again
+              </Link>
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(current)}
+                className="text-sm underline underline-offset-4"
+              >
+                Delete
+              </button>
+            </div>
             {deleteError && (
               <p role="alert" className="mt-3 text-sm text-stop">
                 We could not delete this check. Try again.
               </p>
             )}
-            <button
-              type="button"
-              onClick={() => setDeleteTarget(current)}
-              className="mt-6 text-sm underline underline-offset-4"
-            >
-              Delete
-            </button>
           </>
         ) : (
           <p className="text-sm text-ink/75">Select a saved check to see its details.</p>

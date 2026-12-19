@@ -32,6 +32,25 @@ export default function CheckForm({ signedIn }: { signedIn: boolean }) {
   const [showBankChoice, setShowBankChoice] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const checkIdRef = useRef(0);
+  const prefilledRef = useRef(false);
+
+  useEffect(() => {
+    if (prefilledRef.current) return;
+    const id = new URLSearchParams(window.location.search).get('id');
+    if (!id) return;
+    prefilledRef.current = true;
+    fetch(`/api/history/${id}`, { cache: 'no-store' })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { check?: { recipientName: string; accountNumber: string; bankName: string; bankCode: string | null; amount: string; currency: string } } | null) => {
+        const check = data?.check;
+        if (!check) return;
+        setText(
+          `Recipient: ${check.recipientName}\nAccount: ${check.accountNumber}\nBank: ${check.bankName}\nAmount: ${check.currency} ${check.amount}`,
+        );
+        if (check.bankCode) setBankChoice(check.bankCode);
+      })
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     const onOffline = () => setOffline(true);
