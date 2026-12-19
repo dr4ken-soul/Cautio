@@ -68,8 +68,7 @@ npm run lint
 
 ## Data handling
 
-Cautio stores nothing after a check: no database, no cookies and no analytics. The privacy page
-explains what is read and deleted.
+A check reads four details and releases the screenshot without writing it to disk. Unsaved checks are not stored. Signed-in users can save a check to their history, which is kept in Supabase until they delete it or delete their account. Cautio uses Supabase Auth session cookies and no analytics. The privacy page explains what is read, kept and deleted.
 
 ## Credits
 
