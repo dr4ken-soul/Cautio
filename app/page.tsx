@@ -1,3 +1,4 @@
+import GateButton from '@/components/GateButton';
 import Link from 'next/link';
 import RevealSection from '@/components/RevealSection';
 
@@ -17,12 +18,7 @@ export default function LandingPage() {
           <p className="mt-5 max-w-md text-base leading-6 text-ink/75">
             Paste a payment or upload a bank alert. Cautio checks the details and shows you why.
           </p>
-          <Link
-            href="/app"
-            className="mt-8 bg-ink px-6 py-3.5 text-base font-medium text-paper transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-          >
-            Check a payment
-          </Link>
+          <GateButton />
         </div>
       </section>
 
