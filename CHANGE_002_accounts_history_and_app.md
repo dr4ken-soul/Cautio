@@ -56,7 +56,7 @@ See section 0A. Every decision is there, with its approval.
 | `/forgot-password` | Email a reset link | Everyone | Not applicable | Browser back | Yes | None |
 | `/reset-password` | Set a new password | Anyone with a valid reset link | Message and link to `/forgot-password` | Browser back | Yes | None |
 | `/auth/callback` | Completes confirmation, reset and Google sign-in, then redirects | Everyone | Invalid link: redirect to `/sign-in` with a message | n/a | n/a | None |
-| `/app` | The check tool | Signed in only | Redirect to `/sign-in?next=/app` | Browser back | Yes | Nothing; the form is cleared on refresh |
+| `/app` | Check tool | Signed in only | Redirect to `/sign-in?next=/app`; the landing button opens a sign-in dialog first | Browser back | Yes | `?id=<uuid>` prefills the check |
 | `/app/history` | Saved checks | Signed in only | Redirect to `/sign-in?next=/app/history` | Browser back | Yes | Selected row as `?id=<uuid>` |
 | `/app/account` | Email, sign out, delete account | Signed in only | Redirect to `/sign-in?next=/app/account` | Browser back | Yes | None |
 

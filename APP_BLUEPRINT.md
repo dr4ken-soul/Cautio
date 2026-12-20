@@ -102,7 +102,7 @@ cautio/
 | Route | Renders | Data | Notes |
 |---|---|---|---|
 | `/` | `page.tsx` (landing) | None | Approved sections; copy in PAGE_COPY.md |
-| `/app` | `app/page.tsx` (check tool) | None on load | Requires session; empty state on every load |
+| `/app` | `app/page.tsx` (check tool) | None on load | Requires session; a signed-out visitor sees the sign-in gate, never the tool |
 | `/app/history` | `app/history/page.tsx` | Saved checks for the owner | Requires session |
 | `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` | Client pages with Supabase Auth | None | Sign-in and sign-up redirect to `/app` when signed in |
 | `/auth/callback` | Route handler | Auth code from the email link or Google | Completes the session, then redirects |
