@@ -40,17 +40,29 @@ VO = spoken line. CAP = caption plate text. VIS = what is on screen. ACT = inter
 
 - VO: "The money leaves before you check the name."
 - CAP: "SENT BEFORE YOU CHECK"
-- VIS: The written bank alert on screen, the recipient line boxed in red hairline. Then a hard cut into the live Cautio `/app` screen with the same alert already pasted and the verdict card mid resolve. No real receipt, no personal data.
+- VIS: The locked pre-send screenshot (`docs/demo/pre-send-opay-100.jpg`), cropped tight on the recipient name and the amount, red hairline box on the name. Then a hard cut into the live Cautio `/app` screen with the alert text already pasted and the verdict card mid resolve.
 - ACT: None. No cursor. No intro card, no logo.
 - SEAM: Hard polarity cut at bar 3 into Act 1.
 - SFX: Low thud on the name box, riser tail into the cut.
 - CHIP: none yet.
 
+### Locked asset: the pre-send screenshot
+
+Owner-approved on 20 December 2026. File: `docs/demo/pre-send-opay-100.jpg` (720x1474, portrait).
+
+It shows the OPay transfer screen before sending: Transfer to OPay Account, recipient OLUWATOBILOBA AGBEDE, phone/account 810 567 3062, Amount NGN 100, Confirm. It is a pre-send screen, not a receipt, which is exactly Cautio's moment.
+
+Use in the film:
+- Act 0 hook: crop tight on the recipient name and amount, a red hairline box on the name.
+- Act 1: the full card, then a push into the account number line.
+- Portrait crop: it is 720x1474, so frame it inside a device-style panel with the 16:9 ground around it. Never stretch it.
+- Keep the phone number visible, the owner approved it. No other personal data is added.
+
 ### Act 1, Setup and stakes (0:06 to 0:26, bars 4 to 13), ground: light
 
 - VO: "Here is a bank alert. A name, a ten digit account, an amount. If the name is wrong, the money still goes. Cautio checks the name with the bank before you send."
 - CAP sequence (one plate, text swaps on beats): "A REAL BANK ALERT" -> "WRONG NAME, MONEY GONE" -> "CHECK BEFORE YOU SEND"
-- VIS: The alert returns, full frame, then a push into the account number line. Then the Cautio landing hero at `/` with the headline and the CTA button, held 1 bar. Fictional alert only, nothing personal.
+- VIS: The pre-send screenshot returns in its device panel, then a push into the account number line. Then the Cautio landing hero at `/` with the headline and the CTA button, held 1 bar.
 - ACT: Cursor moves to the CTA and hovers, no click yet.
 - SEAM: In place state morph: the CTA button collapses into a chip, the chip expands into the `/app` header.
 - SFX: Soft air slide on the alert, UI tick on the hover.
@@ -252,9 +264,9 @@ Assertions before recording any frame:
 - The history row shows a real date, not "Invalid Date".
 
 Privacy scrub:
-- No real receipt or personal document in frame. The alert on screen is written text, with a fictional recipient.
-- The name Monnify returns is the owner's. Mask it unless the owner says to show it.
-- No tokens, keys, emails or session ids in frame.
+- The only personal screenshot in frame is the owner-approved pre-send card (`docs/demo/pre-send-opay-100.jpg`). It shows the owner's own name and phone number, approved deliberately.
+- The name Monnify returns is the owner's, and it is shown unmasked by decision.
+- No tokens, keys, emails, session ids, balances or third-party details in frame.
 
 ## 11. Production Pipeline and QA Gates
 
@@ -262,7 +274,7 @@ Privacy scrub:
 - Assets: `ui/UI-SOURCES.md` with every capture and its source, `SFX_PLAN.md` for sounds, `CREDITS.md` for any licensed media.
 - Engine: deterministic HTML and GSAP composition on a virtual clock, capturing the real Cautio UI at 2x, then ffmpeg assembly. Engine availability is verified at build time before authoring.
 - Stills gate, before any full render, 4 frames for your approval:
-  1. Hook frame with the alert and the name box.
+  1. Hook frame with the pre-send screenshot and the name box.
   2. Core match frame with the Matched rows and Clear.
   3. Stop frame with the failed row and the reason.
   4. Endcard lockup.
