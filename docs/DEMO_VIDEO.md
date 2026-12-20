@@ -274,6 +274,6 @@ Privacy scrub:
 
 ## 12. Open Points for the Owner
 
-1. The name shown in the verdict: show OLUWATOBILOBA AGBEDE, or mask it as O***A A***E. Owner's call before capture.
+1. The name shown in the verdict: DECIDED, show it. The bank-registered name OLUWATOBILOBA AGBEDE appears unmasked, because real data is the demo's trust device and a masked name weakens the proof. It is the owner's own name in the owner's own demo. No tokens, keys, emails, session ids or real receipts ever appear in frame.
 2. Music: settled. No track supplied, so I compose the tempo locked bed myself.
 3. The plan is committed to the repo as `docs/DEMO_VIDEO.md`.
