@@ -31,7 +31,7 @@ Status: all decisions are approved by the user, except the items in section 0B. 
 
 ## 0B. Still open
 
-1. Hero image file check: the build agent confirms the file is 16:9, and that it is unchanged from the reframed image made in Google Flow. The assistant could not open the GitHub file (fetch rate-limited) and has not verified it.
+1. Hero image file check: confirmed by the build agent: `assets/hero-cautio.jpg` is 2688x1512, exactly 16:9.
 2. Headline contrast over the hero image: measured by the build agent, using the paper overlay if needed.
 3. Gmail SMTP test: one confirmation email and one reset email to a second address, recorded.
 4. Google consent screen: the build agent records whether Google asks for a domain for public sign-in, and reports it.
@@ -224,6 +224,7 @@ create policy "owner can delete own checks" on public.saved_checks
 2. Add the Supabase callback URL (shown in Supabase's Google provider settings) to the OAuth client.
 3. Copy the Client ID and Client secret into Supabase, under Authentication, then Sign In / Providers, then Google, and turn it on.
 - Consent-screen domain requirement: see 0B item 5.
+- Status (18 December 2026): the Client ID and secret are entered in Supabase. The authorize request reaches Google's sign-in. A completed Google sign-in still needs a real user in a browser (the manual test).
 
 ### A.9 Environment variables
 

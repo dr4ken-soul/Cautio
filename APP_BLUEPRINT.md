@@ -372,7 +372,7 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 | 11 | Set ACCOUNT_CHECK_PROVIDER to `didit`, then run one live check | 7 | Live account result | Didit live key after a top-up (user step) |
 | 12 | Playwright tests, manual checks on phone and desktop | 9 and 10 | Tests pass; manual checks recorded | `@playwright/test` |
 | 13 | Deployment to Vercel | 12 | Live URL | Vercel project |
-| 14 | Supabase Auth: sign-up, confirmation, sign-in, reset, Google, sessions, `/api/auth/session`, sign-out | 5 | Each works on the deployed URL | Supabase project; Gmail app password; Google Cloud client (optional) |
+| 14 | Supabase Auth: sign-up, confirmation, sign-in, reset, Google, sessions, `/api/auth/session`, sign-out | 5 | Each works on the deployed URL | Supabase project; Gmail app password; Google Cloud client (configured in Supabase; a completed Google sign-in is a manual test) |
 | 15 | Supabase schema (CHANGE_002 section 6) and saved checks | 14 | Save, list and delete work for the owner only | Supabase project; `@supabase/supabase-js` |
 | 16 | `/app/history` | 15 | List, detail and delete work | None |
 | 17 | `/sign-in` and `/sign-up` | 14 | Redirects and copy as approved | None |
