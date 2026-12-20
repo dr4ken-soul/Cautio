@@ -390,7 +390,7 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 
 ## 14. Open questions and handoff
 
-- **Blocking questions:** none. Post-build checks are listed in `FRONTEND_SPEC.md` Section 13.
+- **Blocking questions:** none. The build result is recorded in `FRONTEND_SPEC.md` Section 13.
 - **Qwen:** tested on an OPay bank alert with the revised prompt: all 9 fields correct. The bank dropdown uses `BANK_LIST.md` (374 banks, Monnify codes).
 - **Confirmed in sandbox tests:** the Monnify v2 Name Enquiry returned the correct account name for an OPay account and for a UBA account.
 - **Monnify build flow:** POST `https://sandbox.monnify.com/api/v1/auth/login` with Basic auth (`apiKey:secretKey`); the token is in `responseBody.accessToken`. Cache the token until it expires, and log in again once if a call returns 401. Then GET `https://sandbox.monnify.com/api/v2/disbursements/account/validate?accountNumber=...&bankCode=...` with `Authorization: Bearer <token>`. The name is in `responseBody.accountName`.

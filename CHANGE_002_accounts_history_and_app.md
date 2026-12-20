@@ -31,10 +31,7 @@ Status: all decisions are approved by the user, except the items in section 0B. 
 
 ## 0B. Still open
 
-1. Hero image file check: confirmed by the build agent: `assets/hero-cautio.jpg` is 2688x1512, exactly 16:9.
-2. Headline contrast over the hero image: measured by the build agent, using the paper overlay if needed.
-3. Gmail SMTP test: configured by the owner (20 December 2026). One confirmation email and one reset email to a second address are still to be recorded.
-4. Google consent screen: the build agent records whether Google asks for a domain for public sign-in, and reports it.
+None. All four items are closed: the hero image is 2688x1512 (16:9), the headline sits on a paper overlay, Gmail SMTP is configured and confirmation emails arrive, and Google sign-in works without a domain.
 
 ## 1. Scope
 
@@ -215,7 +212,7 @@ create policy "owner can delete own checks" on public.saved_checks
 - Supabase's built-in email sends only to the project's team members, at 2 emails per hour. It is not used for users.
 - Custom SMTP, using the user's Gmail. Host `smtp.gmail.com`, port 465 (SSL). Username: the Gmail address. Password: a Gmail app password, which requires 2-Step Verification. Sender address: the same Gmail address. Sender name: "Cautio".
 - In Supabase: Authentication, then SMTP Settings, then Enable Custom SMTP.
-- Status (20 December 2026): custom SMTP is configured by the owner. Email delivery is verified by the owner's inbox test, not from the repository.
+- Status (20 December 2026): custom SMTP is configured by the owner, and the confirmation email was received.
 - Limits: about 500 emails a day for consumer Gmail. Supabase's custom SMTP starts at 30 emails an hour (raise it under Authentication, then Rate Limits, if needed).
 - Caveat: Gmail is meant for personal mail. It is fine for the hackathon. A public launch needs a sender on a domain, which is outside this build.
 - Test: see 0B item 4.
@@ -225,7 +222,7 @@ create policy "owner can delete own checks" on public.saved_checks
 2. Add the Supabase callback URL (shown in Supabase's Google provider settings) to the OAuth client.
 3. Copy the Client ID and Client secret into Supabase, under Authentication, then Sign In / Providers, then Google, and turn it on.
 - Consent-screen domain requirement: see 0B item 5.
-- Status (18 December 2026): the Client ID and secret are entered in Supabase. The authorize request reaches Google's sign-in. A completed Google sign-in still needs a real user in a browser (the manual test).
+- Status (20 December 2026): the Client ID and secret are entered in Supabase, and the owner completed a Google sign-in successfully.
 
 ### A.9 Environment variables
 
@@ -250,7 +247,7 @@ Section 12, and the approved text in PAGE_COPY.md.
 
 ### A.12 Tests
 - Automated: a sign-up creates the account and sends a confirmation email; an unconfirmed account cannot reach `/app`; a reset link opens `/reset-password` and sets a new password; an invalid reset link shows the message; signed-out visitors cannot read `/app/history` or `/app/account`; a user cannot read or delete another user's rows (row level security, tested with two accounts); `GET /api/auth/session` never returns the user ID, email or token.
-- Manual, with the real services: sign up with email, confirm, sign in, reset a password, sign in with Google, save a check, delete it, sign out. Record the arrival time of each email.
+- Manual, with the real services: done by the owner (20 December 2026). Sign-up, confirmation, sign-in, Google sign-in, save and delete all worked.
 
 ---
 

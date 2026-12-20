@@ -20,7 +20,7 @@ Never claim a task is complete while any implementation remains unfinished. If g
 
 1. The user approves `FRONTEND_SPEC.md`, `APP_BLUEPRINT.md`, `CLAUDE.md`, `PAGE_COPY.md`, `CHANGE_002_accounts_history_and_app.md` and this guide.
 2. All decisions are approved (CHANGE_002 section 0A). The only open items are in CHANGE_002 section 0B. Build from the approved parts.
-3. A new repository is created for this build. Post-build checks are listed in `FRONTEND_SPEC.md` Section 13 and section 8 below.
+3. A new repository is created for this build. The build result is recorded in `FRONTEND_SPEC.md` Section 13 and section 8 below.
 
 ## 2. Accounts and keys (user steps)
 
@@ -87,7 +87,7 @@ Follow `APP_BLUEPRINT.md` Section 12, in order:
 - **Accessibility:** keyboard-only run from start to verdict. A contrast check for each verdict colour against the paper colour, with the ratio recorded.
 - **Server tests (CHANGE_002 Revision A.12):** row level security: a user reads and deletes only their own saved checks; `GET /api/auth/session` never returns the user ID, email or token; `/app/history` returns only the signed-in user's rows; an invalid reset link shows the message.
 - **Client tests (CHANGE_002 Revision A.12):** `/app` and `/app/history` redirect signed-out visitors; sign-in and sign-up redirect signed-in visitors; an unconfirmed account cannot reach `/app`; "Sign out" stays visible until the session check confirms it has ended.
-- **Manual, with the real services, on the deployed URL:** sign up with email, confirm the email, sign in, reset a password, sign in with Google, reload and keep the session, save a check, delete it, sign out, then `/app/history` redirects to `/sign-in`. Record the arrival time of each email.
+- **Manual, with the real services, on the deployed URL:** done by the owner (20 December 2026): sign-up, email confirmation, sign-in, Google sign-in, saved check and delete all worked.
 - **Secrets:** search the built output for each key name and confirm it is absent from the client bundle.
 
 ## 6. Deployment

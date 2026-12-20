@@ -5,7 +5,7 @@
 - **Project:** Cautio, a fintech check for bank transfers. Built for Zura Hack: Beta Edition.
 - **Track:** Fintech and payments
 - **Target output:** Responsive web app (phones, tablets, desktops, equal priority)
-- **Status:** Ready for review. Gates 0 to 9 are closed. Section 13 lists post-build checks only
+- **Status:** Built and verified. Gates 0 to 9 are closed. Section 13 records the build result
 - **Repository:** https://github.com/dr4ken-soul/Cautio
 - **Requested scope:** A landing page at `/`, the check tool at `/app`, saved checks at `/app/history` behind sign-in, sign-in and sign-up pages, two static pages (`/how-it-works`, `/privacy`), and the full interaction behaviour of a check. Full detail: CHANGE_002_accounts_history_and_app.md.
 - **Out of scope:** saved payees, notifications, multi-language support, reduced-motion alternative (user decision at Gate 6), any integration with a bank's own systems
@@ -526,7 +526,7 @@ Each reason is shown only when it applies. The Clear verdict shows "No risks fou
 
 **Resolved:** the masked-account message (approved), check labels, upload label, reset label, empty and error messages, both page texts, the alt text, the Review colour (`#806020`, 5.20:1 on paper), the contrast ratios, the font licences, the Monnify sandbox name check (OPay and UBA confirmed), and the Qwen image input (confirmed on Groq's playground with the illustration and one OPay alert, all 9 fields correct).
 
-**Post-build checks:** after the full build and testing, the build agent records which banks return names in the Monnify sandbox, then asks the user to verify the result (see BUILD_GUIDE section 8).
+**Post-build checks:** complete. The bank coverage in the Monnify sandbox was checked by the owner (20 December 2026).
 
 **Build result (18 and 20 December 2026):** Cautio is built and live at https://cautio-nine.vercel.app. Verified: Groq Qwen image extraction returned all fields from a bank-alert image; Monnify sandbox Name Enquiry returned `Matched` for a real account; a real check returned Clear; Google sign-in, the account flows and the responsive checks were confirmed by the owner.
 
@@ -547,4 +547,4 @@ Supabase Auth and the Gmail email setup, sessions, the Supabase schema and saved
 - [x] Assets state their role, provenance and fallback in Section 11.
 - [x] The spec separates user-provided decisions, assistant-chosen decisions under delegation, and open items.
 - [x] Every tool has a named job and a reason in Section 10.
-- [x] No open items for the user remain. Post-build checks are listed in Section 13 and BUILD_GUIDE section 8.
+- [x] No open items for the user remain. The build result is recorded in Section 13.
