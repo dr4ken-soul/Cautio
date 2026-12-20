@@ -2,12 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import type { SavedCheck } from '@/components/SaveCheckButton';
-
-type Row = SavedCheck & {
-  id: string;
-  createdAt: string;
-};
+import { formatDate, toRow, type Row, type SavedRow } from '@/components/history-map';
 
 const TONE: Record<string, string> = {
   Clear: 'text-clear',
@@ -31,8 +26,9 @@ export default function HistoryClient() {
     try {
       const response = await fetch(`/api/history?page=${pageIndex}`, { cache: 'no-store' });
       if (!response.ok) throw new Error('load failed');
-      const data = (await response.json()) as { checks: Row[]; hasMore: boolean };
-      setRows((previous) => (append ? [...(previous ?? []), ...data.checks] : data.checks));
+      const data = (await response.json()) as { checks: SavedRow[]; hasMore: boolean };
+      const mapped = data.checks.map(toRow);
+      setRows((previous) => (append ? [...(previous ?? []), ...mapped] : mapped));
       setHasMore(data.hasMore);
     } catch {
       setError(true);
@@ -109,8 +105,7 @@ export default function HistoryClient() {
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{row.recipientName}</span>
                   <span className="block font-mono text-[13px] text-ink/75">
-                    {new Date(row.createdAt).toLocaleString()} · {row.bankName} · {row.currency}{' '}
-                    {row.amount}
+                    {formatDate(row.createdAt)} · {row.bankName} · {row.currency} {row.amount}
                   </span>
                 </span>
                 <span className={`font-mono text-[13px] uppercase tracking-[0.12em] ${TONE[row.verdict] ?? ''}`}>
@@ -146,7 +141,7 @@ export default function HistoryClient() {
               <div><dt className="inline text-ink/75">Account: </dt><dd className="inline">{current.accountNumber}</dd></div>
               <div><dt className="inline text-ink/75">Bank: </dt><dd className="inline">{current.bankName}</dd></div>
               <div><dt className="inline text-ink/75">Amount: </dt><dd className="inline">{current.currency} {current.amount}</dd></div>
-              <div><dt className="inline text-ink/75">Saved: </dt><dd className="inline">{new Date(current.createdAt).toLocaleString()}</dd></div>
+              <div><dt className="inline text-ink/75">Saved: </dt><dd className="inline">{formatDate(current.createdAt)}</dd></div>
             </dl>
             <div className="mt-6 flex flex-wrap gap-4">
               <Link
