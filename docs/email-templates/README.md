@@ -10,4 +10,5 @@ Paste each file into its matching template. Supabase fills the `{{ . }}` variabl
 | Magic link or OTP | `magic-link.html` | Your Cautio sign-in link |
 
 To change the button text, edit only the words inside the `<a>` tag. Keep
-`{{ .ConfirmationURL }}`, `{{ .Token }}` and `{{ .Email }}` exactly as written.
+`{{ .ConfirmationURL }}` exactly as written. The templates do not show the one-time
+code, because the app has no field that accepts it.
