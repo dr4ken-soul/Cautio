@@ -6,7 +6,12 @@ import { createClient } from '@/lib/supabase-browser';
 import AuthForm from '@/components/AuthForm';
 
 export default function SignInPage() {
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    return new URLSearchParams(window.location.search).get('error') === 'expired_link'
+      ? 'That link has expired or was already used. Sign in, or resend the confirmation from the sign-up page.'
+      : null;
+  });
   const [pending, setPending] = useState(false);
 
   const signIn = async (email: string, password: string) => {

@@ -9,12 +9,12 @@ export async function GET(request: Request) {
   const next = url.searchParams.get('next') ?? '/app';
   const type = url.searchParams.get('type');
   if (!code) {
-    return NextResponse.redirect(new URL('/sign-in?error=invalid_link', request.url));
+    return NextResponse.redirect(new URL('/sign-in?error=expired_link', request.url));
   }
   const supabase = await createServerSupabase();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
-    return NextResponse.redirect(new URL('/sign-in?error=invalid_link', request.url));
+    return NextResponse.redirect(new URL('/sign-in?error=expired_link', request.url));
   }
   if (type === 'recovery') {
     return NextResponse.redirect(new URL('/reset-password', request.url));
