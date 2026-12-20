@@ -33,7 +33,7 @@ Status: all decisions are approved by the user, except the items in section 0B. 
 
 1. Hero image file check: confirmed by the build agent: `assets/hero-cautio.jpg` is 2688x1512, exactly 16:9.
 2. Headline contrast over the hero image: measured by the build agent, using the paper overlay if needed.
-3. Gmail SMTP test: one confirmation email and one reset email to a second address, recorded.
+3. Gmail SMTP test: configured by the owner (20 December 2026). One confirmation email and one reset email to a second address are still to be recorded.
 4. Google consent screen: the build agent records whether Google asks for a domain for public sign-in, and reports it.
 
 ## 1. Scope
@@ -215,6 +215,7 @@ create policy "owner can delete own checks" on public.saved_checks
 - Supabase's built-in email sends only to the project's team members, at 2 emails per hour. It is not used for users.
 - Custom SMTP, using the user's Gmail. Host `smtp.gmail.com`, port 465 (SSL). Username: the Gmail address. Password: a Gmail app password, which requires 2-Step Verification. Sender address: the same Gmail address. Sender name: "Cautio".
 - In Supabase: Authentication, then SMTP Settings, then Enable Custom SMTP.
+- Status (20 December 2026): custom SMTP is configured by the owner. Email delivery is verified by the owner's inbox test, not from the repository.
 - Limits: about 500 emails a day for consumer Gmail. Supabase's custom SMTP starts at 30 emails an hour (raise it under Authentication, then Rate Limits, if needed).
 - Caveat: Gmail is meant for personal mail. It is fine for the hackathon. A public launch needs a sender on a domain, which is outside this build.
 - Test: see 0B item 4.
