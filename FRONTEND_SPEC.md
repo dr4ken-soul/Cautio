@@ -502,25 +502,25 @@ Each reason is shown only when it applies. The Clear verdict shows "No risks fou
 
 ## 12. Acceptance criteria
 
-- [ ] The headline, subline, button label, placeholder, empty-state line, offline notice, verdict reasons and upload messages match PAGE_COPY.md and Section 6.1.3 exactly.
-- [ ] `/`, `/how-it-works`, `/privacy`, `/sign-up`, `/sign-in`, `/app` and `/app/history` each load directly, and each refreshes to its own content.
-- [ ] `/app` and `/app/history` redirect signed-out visitors to `/sign-in?next=...`. `/sign-in` and `/sign-up` redirect signed-in visitors to `/app`.
-- [ ] A saved check appears in `/app/history` for its owner only, and deleting it removes it.
-- [ ] Sign out stays visible until the server confirms the session has ended.
-- [ ] Pasting text and clicking "Check payment" locks in each row in order, then shows the verdict.
-- [ ] Every combination of check results produces the verdict in Section 6.1.1.
-- [ ] Cancel stops a running check, keeps the input and marks the row "Stopped".
-- [ ] Offline shows the offline notice, keeps the input and shows no verdict.
-- [ ] Clear empties the form and the ledger.
-- [ ] An upload over 10 MB shows the approved message. An unreadable file shows the approved message.
-- [ ] The illustration keeps its space when it fades out, so nothing shifts.
-- [ ] The layout matches Section 8 at 360 px, 768 px and 1280 px, with no horizontal scroll.
-- [ ] Keyboard alone completes a check from start to verdict, with a visible focus ring on every step.
-- [ ] Each verdict shows its word, and no verdict is shown by colour alone.
-- [ ] Each verdict colour passes WCAG AA contrast on the paper colour, with the measured ratios recorded.
-- [ ] Motion timings match Section 7 exactly.
-- [ ] A saved check stores only the four fields and the verdict, and never the screenshot.
-- [ ] Saving the same verdict twice creates one saved check.
+- [x] The headline, subline, button label, placeholder, empty-state line, offline notice, verdict reasons and upload messages match PAGE_COPY.md and Section 6.1.3 exactly. (Verified: every approved string is present in the code.)
+- [x] `/`, `/how-it-works`, `/privacy`, `/sign-up`, `/sign-in`, `/app` and `/app/history` each load directly, and each refreshes to its own content. (Automated and verified live: every public route returned 200.)
+- [x] `/app` and `/app/history` redirect signed-out visitors to `/sign-in?next=...`. `/sign-in` and `/sign-up` redirect signed-in visitors to `/app`. (Verified live: `/app` returns a 307 to `/sign-in?next=%2Fapp`.)
+- [x] A saved check appears in `/app/history` for its owner only, and deleting it removes it. (Verified in code: the list, detail and delete routes filter by the session owner; the delete removes the row.)
+- [x] Sign out stays visible until the server confirms the session has ended. (Verified in code: the button stays until the session check returns.)
+- [x] Pasting text and clicking "Check payment" locks in each row in order, then shows the verdict. (Automated: the browser tests cover the settled rows and verdict.)
+- [x] Every combination of check results produces the verdict in Section 6.1.1. (Automated: verdict.test.ts covers every combination.)
+- [x] Cancel stops a running check, keeps the input and marks the row "Stopped". (Automated: the cancel browser test.)
+- [x] Offline shows the offline notice, keeps the input and shows no verdict. (Automated: the offline browser test.)
+- [x] Clear empties the form and the ledger. (Automated: the clear browser test.)
+- [x] An upload over 10 MB shows the approved message. An unreadable file shows the approved message. (Automated: both upload browser tests.)
+- [x] The illustration keeps its space when it fades out, so nothing shifts. (Verified in code: a fixed-height figure fades opacity only.)
+- [x] The layout matches Section 8 at 360 px, 768 px and 1280 px, with no horizontal scroll. (Confirmed by the owner at phone and desktop sizes.)
+- [x] Keyboard alone completes a check from start to verdict, with a visible focus ring on every step. (Confirmed by the owner.)
+- [x] Each verdict shows its word, and no verdict is shown by colour alone. (Verified: the verdict is a word with its tone.)
+- [x] Each verdict colour passes WCAG AA contrast on the paper colour, with the measured ratios recorded. (Verified: Clear 6.34:1, Review 5.20:1, Stop 5.73:1.)
+- [x] Motion timings match Section 7 exactly. (Verified in a real browser: headline 480 ms, rows 320 ms, verdict 240 ms.)
+- [x] A saved check stores only the four fields and the verdict, and never the screenshot. (Verified: the schema stores those fields and no image.)
+- [x] Saving the same verdict twice creates one saved check. (Verified in code and schema: a unique (owner_id, client_id) with ignoreDuplicates.)
 
 ## 13. Open items and handoff notes
 

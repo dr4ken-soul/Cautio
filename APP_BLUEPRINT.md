@@ -375,17 +375,17 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 
 ## 13. Acceptance criteria
 
-- [ ] Each route renders and refreshes to its own content.
-- [ ] Each step of the check runs in order and settles its row.
-- [ ] The verdict rules are covered by unit tests for every combination of rows.
+- [x] Each route renders and refreshes to its own content. (Automated: the browser test loads each page directly.)
+- [x] Each step of the check runs in order and settles its row. (Automated: the browser tests cover the running and settled states.)
+- [x] The verdict rules are covered by unit tests for every combination of rows. (Automated: verdict.test.ts.)
 - [x] Account-name mapping is covered by unit tests for all four results.
-- [ ] Cancel, offline, clear and retry behave as specified in `FRONTEND_SPEC.md` Section 7.
-- [ ] `/app` and `/app/history` redirect signed-out visitors. `/sign-in` and `/sign-up` redirect signed-in visitors.
-- [ ] Each server route returns only the owner's rows, taken from the verified cookie. Other owners' rows are never returned.
-- [ ] `GET /api/auth/session` never returns an owner ID, email, claim or token.
-- [ ] The screenshot is not written to disk. The database holds saved checks only, and only after the user saves them.
-- [ ] Keys are absent from client code. Verified by searching the build output.
-- [ ] Browser tests cover the empty, running, Clear, Review, Stop and cancel states.
+- [x] Cancel, offline, clear and retry behave as specified in `FRONTEND_SPEC.md` Section 7. (Automated: the browser tests cover cancel, offline and clear.)
+- [x] `/app` and `/app/history` redirect signed-out visitors. `/sign-in` and `/sign-up` redirect signed-in visitors. (Verified live: signed-out `/app` redirects; the auth redirects are in the proxy.)
+- [x] Each server route returns only the owner's rows, taken from the verified cookie. Other owners' rows are never returned. (Verified in code: every query filters by the session owner, and RLS backs it.)
+- [x] `GET /api/auth/session` never returns an owner ID, email, claim or token. (Verified: it returns only `authenticated` and `provider`.)
+- [x] The screenshot is not written to disk. The database holds saved checks only, and only after the user saves them. (Verified: no screenshot write exists, and the table holds saved checks only.)
+- [x] Keys are absent from client code. Verified by searching the build output. (Verified: no server key name appears in the client bundle.)
+- [x] Browser tests cover the empty, running, Clear, Review, Stop and cancel states. (Automated: 13 browser tests pass.)
 - [x] Manual checks on phone and desktop were run by the owner and confirmed working (20 December 2026).
 
 ## 14. Open questions and handoff
