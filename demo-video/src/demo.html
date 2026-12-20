@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cautio demo</title>
+<style>
+  /* fonts: the app's own faces, local files only */
+  @font-face { font-family: "Instrument Sans"; src: url("../assets/fonts/InstrumentSans-var.ttf") format("truetype"); font-weight: 400 700; font-style: normal; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("../assets/fonts/IBMPlexMono-Regular.ttf") format("truetype"); font-weight: 400; }
+
+  :root {
+    --paper: #F5F2EB;
+    --ink: #1C1B19;
+    --clear: #2F5D50;
+    --review: #806020;
+    --stop: #8E3B32;
+    --sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+    --m: 134px;              /* 7% margin at 1920 */
+    --caption-band: 120px;    /* reserved caption band */
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); }
+  body { width: 1920px; height: 1080px; overflow: hidden; }
+
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden;
+           font-family: var(--sans); color: var(--ink); background: var(--paper); }
+
+  .layer { position: absolute; inset: 0; }
+
+  /* ground switch */
+  .ground-dark { background: var(--ink); color: var(--paper); }
+
+  /* text helpers */
+  .eyebrow { font-family: var(--mono); font-size: 20px; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.7; }
+  .hero { font-weight: 700; letter-spacing: -0.03em; line-height: 0.95; }
+  .meta { font-family: var(--mono); font-size: 22px; letter-spacing: 0.08em; }
+  .accent-stop { color: var(--stop); }
+  .accent-clear { color: var(--clear); }
+  .accent-review { color: var(--review); }
+
+  /* persistent step chip */
+  #chip { position: absolute; top: 54px; right: var(--m); font-family: var(--mono); font-size: 20px;
+          letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.75; }
+
+  /* caption plate */
+  #caption { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
+             max-width: 1200px; padding: 12px 24px; border-radius: 8px; background: rgba(28,27,25,0.92);
+             color: #F5F2EB; font-family: var(--mono); font-size: 24px; letter-spacing: 0.12em;
+             line-height: 1.3; text-align: center; text-transform: uppercase; }
+  #caption:empty { display: none; }
+
+  /* UI frame: a browser-like panel holding a real capture */
+  .panel { position: absolute; background: #fff; border: 1px solid rgba(28,27,25,0.18);
+           box-shadow: 0 30px 80px rgba(28,27,25,0.18); overflow: hidden; }
+  .panel .bar { height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 18px;
+                border-bottom: 1px solid rgba(28,27,25,0.12); background: #FBFAF7; }
+  .panel .bar i { width: 12px; height: 12px; border-radius: 50%; background: rgba(28,27,25,0.15); }
+  .panel .bar span { font-family: var(--mono); font-size: 16px; opacity: 0.55; margin-left: 10px; }
+  .panel img { display: block; width: 100%; height: auto; }
+
+  /* device panel for the portrait pre-send screenshot */
+  .phone { position: absolute; width: 470px; border-radius: 34px; background: #101010; padding: 12px;
+           box-shadow: 0 40px 90px rgba(28,27,25,0.30); }
+  .phone img { display: block; width: 100%; border-radius: 24px; }
+
+  /* terminal */
+  .term { position: absolute; background: #14140F; border: 1px solid rgba(245,242,235,0.14); border-radius: 10px;
+          padding: 34px 38px; font-family: var(--mono); font-size: 34px; line-height: 1.62; color: #E8E4DA;
+          box-shadow: 0 30px 80px rgba(0,0,0,0.35); white-space: pre; }
+  .term .p { color: #8FB8A8; }
+  .term .k { color: #D9C27A; }
+  .term .v { color: #E8E4DA; }
+  .term .ok { color: #9CC7A8; }
+  .term .no { color: #D98F84; }
+
+  /* metric rows */
+  .rows { display: flex; flex-direction: column; width: 760px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 0;
+         border-bottom: 1px solid rgba(28,27,25,0.15); font-family: var(--mono); font-size: 28px; }
+  .row:first-child { border-top: 1px solid rgba(28,27,25,0.15); }
+  .row .label { letter-spacing: 0.12em; text-transform: uppercase; font-size: 24px; opacity: 0.8; }
+  .row .val-clear { color: var(--clear); }
+  .row .val-review { color: var(--review); }
+  .row .val-stop { color: var(--stop); }
+
+  /* verdict */
+  .verdict { font-size: 160px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+  .verdict-sub { font-size: 34px; margin-top: 18px; opacity: 0.8; }
+
+  /* architecture nodes */
+  .node { position: absolute; border: 1px solid rgba(245,242,235,0.25); border-radius: 10px; padding: 22px 26px;
+          font-family: var(--mono); background: rgba(245,242,235,0.04); }
+  .node b { display: block; font-size: 30px; letter-spacing: 0.02em; }
+  .node i { display: block; font-style: normal; font-size: 22px; opacity: 0.65; margin-top: 8px; }
+  .wire { position: absolute; height: 1px; background: rgba(245,242,235,0.35); transform-origin: 0 0; }
+  .wire.live { background: rgba(156,199,168,0.8); }
+
+  /* scope list */
+  .scope { position: absolute; font-family: var(--mono); }
+  .scope .item { display: grid; grid-template-columns: 300px 1fr; gap: 28px; padding: 14px 0;
+                 border-bottom: 1px solid rgba(245,242,235,0.14); align-items: baseline; }
+  .scope .term-name { font-size: 28px; opacity: 0.9; }
+  .scope .plain { font-size: 26px; opacity: 0.72; }
+
+  /* logo */
+  .logo { width: 120px; height: 120px; background: currentColor;
+          -webkit-mask: url("../assets/cautio-logo.png") center/contain no-repeat;
+          mask: url("../assets/cautio-logo.png") center/contain no-repeat; }
+
+  /* grain overlay */
+  #grain { position: absolute; inset: 0; pointer-events: none; opacity: 0.05; mix-blend-mode: multiply;
+           background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>"); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="scene"></div>
+  <div id="chip"></div>
+  <div id="caption"></div>
+  <div id="grain"></div>
+</div>
+<script src="timeline.js"></script>
+</body>
+</html>
