@@ -305,7 +305,7 @@ function sceneStop(t) {
 
   const reason = p(t, 64, 64.6, expoOut);
   layer.appendChild(text('div', 'The name does not match this account.', {
-    position: 'absolute', right: '134px', top: '250px', width: '520px', padding: '24px 28px', background: '#fff',
+    position: 'absolute', right: '134px', top: '812px', width: '520px', padding: '24px 28px', background: '#fff',
     border: '1px solid rgba(28,27,25,0.18)', fontFamily: 'var(--mono)', fontSize: '26px', lineHeight: '1.5',
     opacity: reason, transform: `translateY(${(1 - reason) * 18}px)`, boxShadow: '0 20px 60px rgba(28,27,25,0.14)',
   }));
@@ -498,12 +498,12 @@ function sceneEndcard(t) {
 
 // ---------- schedule ----------
 const SCENES = [
-  { start: 0, end: 6, build: sceneHook, chip: '', cap: (t) => '' },
+  { start: 0, end: 6, build: sceneHook, chip: '', cap: () => '' },
   { start: 6, end: 20, build: sceneSetup, chip: '', cap: () => 'A REAL BANK ALERT' },
   { start: 20, end: 32, build: scenePaste, chip: '01 PASTE', cap: () => 'PASTE THE ALERT' },
   { start: 32, end: 44, build: sceneRead, chip: '02 READ', cap: () => 'FIELDS EXTRACTED' },
   { start: 44, end: 58, build: sceneMatch, chip: '03 BANK CHECK', cap: () => 'BANK SAYS THE NAME' },
-  { start: 58, end: 70, build: sceneStop, chip: '04 VERDICT', cap: () => 'WRONG NAME: STOP' },
+  { start: 58, end: 70, build: sceneStop, chip: '04 VERDICT', cap: () => 'NO MATCH: STOP' },
   { start: 70, end: 80, build: scenePressure, chip: '05 PRESSURE', cap: () => 'PRESSURE WORDS: REVIEW' },
   { start: 80, end: 92, build: sceneApi, chip: '06 API', cap: () => 'LIVE API, REAL OUTPUT' },
   { start: 92, end: 102, build: sceneHistory, chip: '07 HISTORY', cap: () => 'YOUR HISTORY, YOUR CALL' },
@@ -513,9 +513,17 @@ const SCENES = [
 
 window.__setTime = (t) => {
   scene.innerHTML = '';
-  let active = SCENES.find((s) => t >= s.start && t < s.end) || SCENES[SCENES.length - 1];
-  scene.appendChild(active.build(t - active.start + active.start));  // scenes read absolute t
+  const active = SCENES.find((s) => t >= s.start && t < s.end) || SCENES[SCENES.length - 1];
+  const layer = active.build(t);
+  // ambient life: every scene drifts and breathes slightly, so no hold is dead
+  const drift = 1 + 0.004 * Math.sin(t * 0.5) + 0.006 * ((t - active.start) / (active.end - active.start));
+  layer.style.transformOrigin = '50% 50%';
+  layer.style.transform = `scale(${drift})`;
+  scene.appendChild(layer);
   chip(active.chip);
+  // the step chip breathes with the beat (120 BPM)
+  const beat = 1 + 0.012 * Math.pow(1 - ((t * 2) % 1), 4);
+  chipEl.style.transform = `scale(${beat})`;
   caption(active.cap(t));
 };
 
