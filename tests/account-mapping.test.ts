@@ -1,16 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mapNames, rowForDidit, normalizeName } from '@/lib/didit';
-
-describe('rowForDidit', () => {
-  it.each([
-    ['match', 'Matched'],
-    ['close_match', 'Unclear'],
-    ['no_match', 'Failed'],
-    ['cannot_verify', 'Could not run'],
-  ] as const)('%s -> %s', (result, row) => {
-    expect(rowForDidit(result).row).toBe(row);
-  });
-});
+import { mapNames, normalizeName } from '@/lib/account-mapping';
 
 describe('mapNames', () => {
   it('normalises punctuation and case', () => {

@@ -52,5 +52,5 @@ Cautio checks a bank transfer before the user sends it. The user pastes the paym
 - Use `cautio-gate-illustration.jpg` as the illustration, and `PAGE_COPY.md` for all page text.
 - The logo and favicon are supplied in the repository assets folder: `cautio-logo.png` and `cautio-favicon.png`.
 - The assets folder also contains a file named `.img`. It is not an image. Ignore it.
-- Account name check: the build uses the Monnify sandbox Name Enquiry. Live checks use Didit, after a top-up. Never call Monnify live: its live use needs business documents.
-- Measured and confirmed already: contrast ratios, font licences, the Didit endpoint and request body (see `FRONTEND_SPEC.md` Section 9 and `APP_BLUEPRINT.md` Section 5). Post-build checks: see `FRONTEND_SPEC.md` Section 13.
+- Account name check: Monnify sandbox Name Enquiry only. Never call Monnify live: its live use needs business documents.
+- Measured and confirmed already: contrast ratios, font licences, and the Monnify sandbox endpoint (see `APP_BLUEPRINT.md` Section 5). Post-build checks: see `FRONTEND_SPEC.md` Section 13.

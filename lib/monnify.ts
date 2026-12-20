@@ -1,4 +1,4 @@
-import { mapNames, type AccountCheckResponse } from './didit';
+import { mapNames, type AccountCheckResponse } from './account-mapping';
 
 export type MonnifyToken = {
   accessToken: string;

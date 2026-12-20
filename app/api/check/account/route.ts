@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { checkMonnifyAccount } from '@/lib/monnify';
-import { checkDiditAccount } from '@/lib/didit-client';
 
 export const runtime = 'nodejs';
 
@@ -20,14 +19,7 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    const provider = (process.env.ACCOUNT_CHECK_PROVIDER ?? 'monnify').toLowerCase();
-    const result =
-      provider === 'didit'
-        ? await checkDiditAccount(name, accountNumber, bankCode)
-        : await checkMonnifyAccount(name, accountNumber, bankCode);
-    if (result.row === 'Could not run') {
-      return NextResponse.json({ ...result });
-    }
+    const result = await checkMonnifyAccount(name, accountNumber, bankCode);
     return NextResponse.json(result);
   } catch {
     return NextResponse.json({ result: 'cannot_verify', row: 'Could not run' }, { status: 502 });

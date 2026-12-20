@@ -38,7 +38,7 @@ Status: all decisions are approved by the user, except the items in section 0B. 
 
 ## 1. Scope
 
-The landing page, the check tool, saved history, account page, sign-in and sign-up, forgot and reset password, the two static pages, and the auth callback. The core check, the Monnify sandbox name check, the Didit live check and the Qwen screenshot reading are unchanged.
+The landing page, the check tool, saved history, account page, sign-in and sign-up, forgot and reset password, the two static pages, and the auth callback. The core check, the Monnify sandbox name check and the Qwen screenshot reading are unchanged.
 
 ## 2. Decisions summary
 
@@ -236,8 +236,6 @@ create policy "owner can delete own checks" on public.saved_checks
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only | Used only for account deletion (Revision B) |
 | `GROQ_API_KEY` | Server only | Screenshot reading |
 | `MONNIFY_API_KEY`, `MONNIFY_SECRET_KEY` | Server only | Name check in the build (sandbox) |
-| `DIDIT_API_KEY` | Server only | Name check live |
-| `ACCOUNT_CHECK_PROVIDER` | Server | `monnify` in the build; `didit` live |
 | `CLOUDFLARE_API_TOKEN` | Server only | Optional alternative vision provider |
 
 Removed: `PRIVY_APP_ID`, `PRIVY_APP_SECRET`, `CAUTIO_SESSION_SECRET`.

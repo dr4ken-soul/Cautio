@@ -272,7 +272,7 @@ Stop takes priority over Review. Review takes priority over Clear.
 
 | Check | What it looks at | Result words |
 |---|---|---|
-| Account name | Name check of the recipient name against the account number and bank: Monnify sandbox in the build, Didit account check live | Matched, Unclear, Failed, Could not run |
+| Account name | Name check of the recipient name against the account number and bank, using Monnify's sandbox Name Enquiry | Matched, Unclear, Failed, Could not run |
 | Bank and amount | The four fields are present, readable and consistent | Matched, Unclear, Failed |
 | Urgency language | Pressure wording in the pasted text, such as "send now" or "urgent" | Matched, Unclear |
 
@@ -468,13 +468,12 @@ Each reason is shown only when it applies. The Clear verdict shows "No risks fou
 | Tailwind CSS | Selected | Chosen at Gate 8; the class recipes above | Project dependency |
 | Instrument Sans | Selected | Chosen at Gate 6 | Font file; SIL Open Font License 1.1, confirmed |
 | IBM Plex Mono | Selected | Chosen at Gate 6 | Font file; SIL Open Font License 1.1, confirmed |
-| Vitest | Selected for unit tests | Automated tests were chosen at Gate 8; verdict rules and Didit mapping need unit tests | Dev dependency |
+| Vitest | Selected for unit tests | Automated tests were chosen at Gate 8; verdict rules and account-name mapping need unit tests | Dev dependency |
 | Playwright | Selected for browser tests | Automated tests and manual checks on phone and desktop were chosen at Gate 8 | Dev dependency |
 | Motion library | Not used | The motion in Section 7 is CSS keyframes and Tailwind arbitrary animations | None |
 | Icon package | Not used | The only graphic is the supplied illustration. No icons are needed | None |
 | Figma MCP | Not used | The illustration is supplied as a JPG; no drawing tool is used | None |
 | Monnify Name Enquiry | Selected for the build | Free in the sandbox; the sandbox returned correct names for OPay and UBA accounts | External service; sandbox only |
-| Didit, Identity verification product (bank account check) | Selected for live | Chosen at Gate 1; covers Nigeria | External service; live key after a top-up |
 | Groq API | Selected primary vision provider | Chosen at Gate 8; `qwen/qwen3.8-27b` (Groq's current vision model; max 3 images per request, 20 MB limit) | External service, zero data retention on |
 | Cloudflare Workers AI | Optional alternative vision provider | Chosen at Gate 8; `@cf/meta/llama-3.2-11b-vision-instruct`; zero data retention documented; Meta licence agreement required once | External service; Meta licence agreed once |
 | Vercel | Selected host | Chosen at Gate 8 | Hosting |
@@ -525,13 +524,11 @@ Each reason is shown only when it applies. The Clear verdict shows "No risks fou
 
 ## 13. Open items and handoff notes
 
-**Resolved:** the masked-account message (approved), check labels, upload label, reset label, empty and error messages, both page texts, the alt text, the Review colour (`#806020`, 5.20:1 on paper), the contrast ratios, the font licences, the Monnify sandbox name check (OPay and UBA confirmed), the Didit endpoint, and the Qwen image input (confirmed on Groq's playground with the illustration and one OPay alert, all 9 fields correct).
+**Resolved:** the masked-account message (approved), check labels, upload label, reset label, empty and error messages, both page texts, the alt text, the Review colour (`#806020`, 5.20:1 on paper), the contrast ratios, the font licences, the Monnify sandbox name check (OPay and UBA confirmed), and the Qwen image input (confirmed on Groq's playground with the illustration and one OPay alert, all 9 fields correct).
 
-**Post-build checks:** after the full build and testing, the build agent confirms the Didit bank account check location, the Didit live price and top-up amount, and which banks return names in the Monnify sandbox, then asks the user to verify each result (see BUILD_GUIDE section 8).
+**Post-build checks:** after the full build and testing, the build agent records which banks return names in the Monnify sandbox, then asks the user to verify the result (see BUILD_GUIDE section 8).
 
-<!-- BEGIN:preserved-build-record -->
-**Build result (18 December 2026):** Cautio is built and live at https://cautio-nine.vercel.app. Verified in this session: Groq Qwen image extraction returned all fields from a bank-alert image; Monnify sandbox Name Enquiry returned `Matched` for account `0068687503` at bank code `232`; the Didit key is configured and the endpoint is reachable, but the account answered `402` ("not enough credits") until a top-up at https://business.didit.me, so the live Didit result remains a user step. The Didit bank code must be the 6-digit NIP code (Access Bank is `000014`), not Monnify's 3-digit code.
-<!-- END:preserved-build-record -->
+**Build result (18 and 20 December 2026):** Cautio is built and live at https://cautio-nine.vercel.app. Verified: Groq Qwen image extraction returned all fields from a bank-alert image; Monnify sandbox Name Enquiry returned `Matched` for a real account; a real check returned Clear; Google sign-in, the account flows and the responsive checks were confirmed by the owner.
 
 
 Next.js, Tailwind and Supabase package versions are pinned at install.

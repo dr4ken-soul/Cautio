@@ -11,20 +11,16 @@ Live at https://cautio-nine.vercel.app (project `psycho-projects/cautio`, GitHub
 - Next.js (App Router) and Tailwind CSS
 - Vision model for screenshots, with Cloudflare Workers AI as an optional alternative
 - Monnify sandbox Name Enquiry for the account name check in this build
-- Didit bank account check for live use
 - Vercel for hosting
 
 The account name check runs against Monnify's sandbox in this build. The hackathon rules do not
-require live data. Set `ACCOUNT_CHECK_PROVIDER=didit` and add a funded `DIDIT_API_KEY` for a live
-check.
+require live data. The account-name check uses the Monnify sandbox.
 
 ## Live status verified 18 December 2026
 
 - Vision extraction returned all fields from a bank-alert image through `POST /api/extract`.
 - Monnify sandbox Name Enquiry returned `Matched` for a real account through
   `POST /api/check/account`.
-- Didit is configured and reachable; its account check answered `402` (no credits) on the
-  supplied key, so a top-up at https://business.didit.me is the remaining user step.
 
 ## Routes
 
@@ -72,6 +68,6 @@ A check reads four details and releases the screenshot without writing it to dis
 
 ## Credits
 
-Next.js, React and Tailwind CSS; Monnify; Didit; Vercel. Instrument Sans and IBM Plex Mono are
+Next.js, React and Tailwind CSS; Monnify; Vercel. Instrument Sans and IBM Plex Mono are
 used under the SIL Open Font License 1.1; the licence texts are in `public/fonts/`.
 

@@ -4,7 +4,7 @@
 
 - **Project:** Cautio, a payment check web app for Zura Hack: Beta Edition
 - **Date:** December 2026
-- **Status:** Approved at Gate 9; updated for the Monnify build route and the Didit live route
+- **Status:** Approved at Gate 9; updated for the Monnify build route. Monnify is the only account-name provider (20 December 2026); Didit is not used
 - **Related spec:** `FRONTEND_SPEC.md` (visual, copy and interaction contract)
 - **Repository:** https://github.com/dr4ken-soul/Cautio (created for this build)
 
@@ -18,7 +18,7 @@
 | Cloudflare Workers AI `@cf/meta/llama-3.2-11b-vision-instruct` optional alternative vision provider | User-provided; model page and zero data retention verified on Cloudflare | Gate 8 | Optional |
 | Gemini free tier not used for real screenshots | User-provided | Gate 8 | Confirmed |
 | Screenshot deleted after first read; re-upload on error | User-provided | Gate 8 | Confirmed |
-| Account name check: Monnify Name Enquiry (v2) in the build, against its sandbox, which is free; Didit account check for live, after a top-up | User-provided; the Monnify sandbox returned the correct name for an OPay account and a UBA account | Gate 1, Gate 8 and the sandbox tests | Didit live terms and top-up: post-build check |
+| Account name check: Monnify Name Enquiry (v2) against its sandbox, which is free | User-provided; the Monnify sandbox returned the correct name for an OPay account and a UBA account | Gate 1, Gate 8 and the sandbox tests | Verified live in the app |
 | Verdict rules: Clear, Review, Stop | User-provided | Gates 1 and 4 | Confirmed |
 
 ### System boundary
@@ -31,10 +31,10 @@
         v
 [Vercel: Next.js route handlers]  --->  [Groq vision model]  (fields only, zero retention)
         |
-        +----------------------------->  [Monnify sandbox Name Enquiry, build]  or  [Didit account check, live]  (name, account number, bank code)
+        +----------------------------->  [Monnify sandbox Name Enquiry]  (name, account number, bank code)
 ```
 
-This application owns the check flow, verdict logic and display, and the saved-checks history (CHANGE_002). Sign-in sessions are handled by Supabase Auth. It does not own bank accounts or payments. Unsaved checks are stored nowhere. The vision providers, Monnify, Didit, Supabase (database and sign-in) and Gmail (confirmation and reset emails) are external.
+This application owns the check flow, verdict logic and display, and the saved-checks history (CHANGE_002). Sign-in sessions are handled by Supabase Auth. It does not own bank accounts or payments. Unsaved checks are stored nowhere. The vision providers, Monnify, Supabase (database and sign-in) and Gmail (confirmation and reset emails) are external.
 
 ## 2. Product structure
 
@@ -63,7 +63,7 @@ cautio/
 │   └── api/
 │       ├── extract/route.ts          POST: read the four fields
 │       └── check/
-│           ├── account/route.ts      POST: account name check, using the provider set by ACCOUNT_CHECK_PROVIDER
+│           ├── account/route.ts      POST: account name check, using Monnify
 │           └── urgency/route.ts      POST: pressure-language check
 ├── components/
 │   ├── Header.tsx
@@ -74,7 +74,6 @@ cautio/
 │   └── Illustration.tsx        img element for the supplied JPG, empty-state slot
 ├── lib/
 │   ├── verdict.ts              Verdict rules (pure function)
-│   ├── didit.ts                Didit client (live)
 │   ├── monnify.ts              Monnify Name Enquiry client (build, sandbox)
 │   ├── vision.ts               Provider selection and calls
 │   ├── urgency.ts              Rule list for pressure language
@@ -91,7 +90,7 @@ cautio/
 │   └── (favicon: cautio-favicon.png in app/)
 ├── tests/
 │   ├── verdict.test.ts         Vitest
-│   ├── didit-mapping.test.ts   Vitest
+│   ├── account-mapping.test.ts Vitest
 │   ├── monnify-mapping.test.ts Vitest
 │   └── e2e/check.spec.ts       Playwright
 └── .env.local                  Never committed
@@ -111,7 +110,7 @@ cautio/
 | `/how-it-works` | Static page | None | Copy approved (PAGE_COPY.md) |
 | `/privacy` | Static page | None | Copy approved (PAGE_COPY.md) |
 | `POST /api/extract` | JSON | Text or image | Returns four fields |
-| `POST /api/check/account` | JSON | Four fields | Calls the provider set by ACCOUNT_CHECK_PROVIDER |
+| `POST /api/check/account` | JSON | Four fields | Calls Monnify |
 | `POST /api/check/urgency` | JSON | Pasted text | Rule-based |
 
 ## 3. User flows and interaction contracts
@@ -208,8 +207,7 @@ No gesture is needed for any action.
 ### 5.2 Account check (`POST /api/check/account` request and response)
 
 ```json
-// request sent by the server to https://verification.didit.me/v3/bank/account-check/ with header x-api-key
-{ "country": "NGA", "account": { "bank_code": "string", "account_number": "string" }, "holder": { "full_name": "string" } }
+// upstream call: GET https://sandbox.monnify.com/api/v2/disbursements/account/validate?accountNumber=...&bankCode=...
 
 // request received by Cautio from the browser
 { "recipientName": "string", "accountNumber": "string", "bankCode": "string" }
@@ -218,7 +216,7 @@ No gesture is needed for any action.
 { "result": "match | close_match | no_match | cannot_verify", "row": "Matched | Unclear | Failed | Could not run" }
 ```
 
-The server calls the active provider with these values. In the build, ACCOUNT_CHECK_PROVIDER is `monnify` (sandbox). For live, it is `didit`. The Didit request body and endpoint are confirmed from Didit's documentation (Section 14).
+The server calls Monnify's sandbox Name Enquiry with these values and maps the returned name.
 
 ### 5.3 Urgency check (`POST /api/check/urgency`)
 
@@ -254,7 +252,6 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 | Groq vision (primary) | Read the four fields from a screenshot | Image, with zero retention on | Four fields | `GROQ_API_KEY` (server only) | Cloudflare is the optional alternative |
 | Cloudflare Workers AI (optional alternative) | Same, if the Groq route is unavailable | Image | Four fields | `CLOUDFLARE_API_TOKEN` (server only) | Ask for pasted details |
 | Monnify Name Enquiry (build, sandbox) | Confirm the account name | Account number, bank code | Account name, then Cautio maps it to a result | `MONNIFY_API_KEY`, `MONNIFY_SECRET_KEY` (server only) | One retry, then "Could not run" |
-| Didit account check (live) | Confirm the account name | Name, account number, bank code | Match result | `DIDIT_API_KEY` (server only) | One retry, then "Could not run" |
 | Vercel | Hosting | Pages and API traffic | None stored by the app | Vercel project | Platform default |
 | Supabase Auth | Authentication | Email and password, or Google | Session and user ID | `NEXT_PUBLIC_SUPABASE_ANON_KEY` (browser, public); `SUPABASE_SERVICE_ROLE_KEY` (server only) | Wrong details or unconfirmed email: message on the page (copy approved in PAGE_COPY.md) |
 | Gmail SMTP | Email | Sign-up confirmation and password reset emails | Delivery status only | User's Gmail address and app password (server only) | Send fails: sign-up or reset shows a message (copy approved in PAGE_COPY.md); retry from the page |
@@ -284,7 +281,7 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 | `lib/auth.ts` | Current user check and owner ID | Request cookies | User ID | Server |
 | `lib/banks.ts` | Bank name to NIP code | Bank name | Code or none | Pure |
 | `lib/verdict.ts` | Verdict rules | Rows | Verdict | Pure |
-| `lib/didit.ts` | Didit request and result mapping (live) | Three values | Result | None |
+| `lib/account-mapping.ts` | Name comparison for the account check | Two names | Match result | None |
 | `lib/monnify.ts` | Monnify login, token cache, Name Enquiry and mapping (build) | Three values | Result | None |
 | `lib/vision.ts` | Provider selection and fallback | Image | Fields | None |
 | `lib/urgency.ts` | Pressure-language rules | Text | Result | None |
@@ -317,14 +314,13 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 | `next` | Runtime | App framework and route handlers | Gate 8 choice | Pinned at install | Project; `package.json`, `next.config.ts` |
 | `react`, `react-dom` | Runtime | UI | Required by Next.js | Pinned at install | Project |
 | `tailwindcss` | Build | Styling | Gate 8 choice | Pinned at install | Project; `app/globals.css` |
-| `vitest` | Dev | Unit tests for verdict, Didit and Monnify mapping | Automated tests chosen at Gate 8 | Pinned at install | Dev dependency; `vitest.config.ts` |
+| `vitest` | Dev | Unit tests for verdict, account mapping and Monnify | Automated tests chosen at Gate 8 | Pinned at install | Dev dependency; `vitest.config.ts` |
 | `@supabase/ssr` | Runtime | Session cookies in Next.js (server and browser) | CHANGE_002 Revision A | Pinned at install after the package docs are read | Project; `package.json` |
 | `@supabase/supabase-js` | Runtime | Saved checks and accounts from the server | CHANGE_002 decision | Pinned at install | Project; server code only |
 | `@playwright/test` | Dev | Browser tests for the check flow | Automated tests chosen at Gate 8 | Pinned at install | Dev dependency; `playwright.config.ts` |
 | Instrument Sans | Font | Text | Gate 6 choice | Current release | `public/fonts`; SIL Open Font License 1.1, confirmed |
 | IBM Plex Mono | Font | Numbers and ledger | Gate 6 choice | Current release | `public/fonts`; SIL Open Font License 1.1, confirmed; unmodified, under its reserved name |
 | Monnify Name Enquiry | External service | Account name check in the build (sandbox, free) | Gate 8 decision | Live docs | Sandbox account and keys at app.monnify.com; not used live |
-| Didit, Identity verification product (bank account check) | External service | Account name check, live | Gate 1 choice | Live docs | Account; live key after a top-up |
 | Groq | External service | Primary vision provider | Gate 8 choice | Preview model | Account; ZDR on |
 | Cloudflare Workers AI | External service | Optional alternative vision provider | Gate 8 choice | Live docs | Account; Meta licence agreed once |
 | Vercel | Hosting | Deployment | Gate 8 choice | Free plan | Project; environment variables |
@@ -340,7 +336,7 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 |---|---|---|---|---|
 | Fonts | `next/font` loading, `font-display: swap` | Falls back to system sans and mono | System fonts | None |
 | Extraction (`/api/extract`) | Row 1 pending | 20 seconds, then error | Upload message or "Paste the payment details" | No automatic retry; user presses again |
-| Account name check (Monnify in the build, Didit live) | Row 2 pending | 15 seconds, then "cannot_verify" | One retry, then "Could not run" | Retry once |
+| Account name check (Monnify sandbox) | Row 2 pending | 15 seconds, then "cannot_verify" | One retry, then "Could not run" | Retry once |
 | Urgency check | Row 3 pending | 2 seconds (local rules) | None needed | None |
 | Offline | Detected before a check and on fetch failure | Immediate | Offline notice, input kept | User reconnects and presses again |
 | Cancel | Immediate | None | None | Aborts active request; clears timers |
@@ -369,10 +365,9 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 | 8 | `/api/check/urgency` | 5 | Urgency row shows | None |
 | 9 | Error, offline, cancel, clear, retry | 7 and 8 | All error states behave as specified | None |
 | 10 | `/how-it-works` and `/privacy` | Copy approved | Static pages | None |
-| 11 | Set ACCOUNT_CHECK_PROVIDER to `didit`, then run one live check | 7 | Live account result | Didit live key after a top-up (user step) |
-| 12 | Playwright tests, manual checks on phone and desktop | 9 and 10 | Tests pass; manual checks recorded | `@playwright/test` |
+| 12 | Playwright tests, manual checks on phone and desktop | 9 and 10 | Tests pass; manual checks confirmed by the owner | `@playwright/test` |
 | 13 | Deployment to Vercel | 12 | Live URL | Vercel project |
-| 14 | Supabase Auth: sign-up, confirmation, sign-in, reset, Google, sessions, `/api/auth/session`, sign-out | 5 | Each works on the deployed URL | Supabase project; Gmail app password; Google Cloud client (configured in Supabase; a completed Google sign-in is a manual test) |
+| 14 | Supabase Auth: sign-up, confirmation, sign-in, reset, Google, sessions, `/api/auth/session`, sign-out | 5 | Each works on the deployed URL | Supabase project; Gmail app password; Google Cloud client (configured in Supabase; Google sign-in confirmed by the owner) |
 | 15 | Supabase schema (CHANGE_002 section 6) and saved checks | 14 | Save, list and delete work for the owner only | Supabase project; `@supabase/supabase-js` |
 | 16 | `/app/history` | 15 | List, detail and delete work | None |
 | 17 | `/sign-in` and `/sign-up` | 14 | Redirects and copy as approved | None |
@@ -383,7 +378,7 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 - [ ] Each route renders and refreshes to its own content.
 - [ ] Each step of the check runs in order and settles its row.
 - [ ] The verdict rules are covered by unit tests for every combination of rows.
-- [ ] Didit mapping is covered by unit tests for all four results.
+- [x] Account-name mapping is covered by unit tests for all four results.
 - [ ] Cancel, offline, clear and retry behave as specified in `FRONTEND_SPEC.md` Section 7.
 - [ ] `/app` and `/app/history` redirect signed-out visitors. `/sign-in` and `/sign-up` redirect signed-in visitors.
 - [ ] Each server route returns only the owner's rows, taken from the verified cookie. Other owners' rows are never returned.
@@ -391,8 +386,7 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 - [ ] The screenshot is not written to disk. The database holds saved checks only, and only after the user saves them.
 - [ ] Keys are absent from client code. Verified by searching the build output.
 - [ ] Browser tests cover the empty, running, Clear, Review, Stop and cancel states.
-- [ ] Manual checks on phone and desktop are recorded.
-- [ ] The live Didit check returns a real result.
+- [x] Manual checks on phone and desktop were run by the owner and confirmed working (20 December 2026).
 
 ## 14. Open questions and handoff
 
@@ -401,12 +395,9 @@ A `Stopped` row (cancelled) produces no verdict. The check is incomplete and the
 - **Confirmed in sandbox tests:** the Monnify v2 Name Enquiry returned the correct account name for an OPay account and for a UBA account.
 - **Monnify build flow:** POST `https://sandbox.monnify.com/api/v1/auth/login` with Basic auth (`apiKey:secretKey`); the token is in `responseBody.accessToken`. Cache the token until it expires, and log in again once if a call returns 401. Then GET `https://sandbox.monnify.com/api/v2/disbursements/account/validate?accountNumber=...&bankCode=...` with `Authorization: Bearer <token>`. The name is in `responseBody.accountName`.
 - **Monnify mapping (Cautio's own rule):** normalise both names by uppercasing, collapsing spaces and removing punctuation. `match` when the names are equal; `close_match` when at least one typed word of two or more letters appears in the returned name; `no_match` when none does; `cannot_verify` when the call fails or no name is returned.
-- **Confirmed from Didit's docs:** endpoint `POST https://verification.didit.me/v3/bank/account-check/`, header `x-api-key`, body with `country` (`NGA`), `account` (`bank_code`, `account_number`) and `holder.full_name`. Each answered check is billed once; error responses are not billed; the endpoint shares a limit of 300 requests per minute per key.
-<!-- BEGIN:preserved-build-record -->
-- **Build result (18 December 2026):** built and live at https://cautio-nine.vercel.app. Groq image extraction, Monnify sandbox Name Enquiry and the production routes were verified. The Didit account check requires the 6-digit NIP bank code and a funded account; it returned `402` (not enough credits) on the supplied key, with the top-up at https://business.didit.me left to the user.
-<!-- END:preserved-build-record -->
+- **Build result (18 and 20 December 2026):** built and live at https://cautio-nine.vercel.app. Groq image extraction, Monnify sandbox Name Enquiry and the production routes were verified. A real check returned Clear. Google sign-in, the account flows and the responsive checks were confirmed by the owner.
 - **Remaining:** library versions are pinned at install.
 - **Deferred scope:** notifications, saved payees, other languages.
-- **Research sources and dates:** Groq vision documentation; Groq data controls; Cloudflare Workers AI data usage and model page; Didit bank verification docs; Didit pricing feed. Dates are the dates each page was read during Gates 8 and 9.
-- **User approval status:** approved at Gate 9. Updated afterwards for the Monnify build route and the Didit live route, both approved by the user.
+- **Research sources and dates:** Groq vision documentation; Groq data controls; Cloudflare Workers AI data usage and model page; Monnify developer documentation. Dates are the dates each page was read during Gates 8 and 9.
+- **User approval status:** approved at Gate 9. Updated afterwards for the Monnify build route, approved by the user. On 20 December 2026 the owner chose Monnify only.
 - **Next action:** the build agent starts the implementation sequence in Section 12.

@@ -6,21 +6,7 @@ export type AccountCheckResponse = {
   result: AccountCheckResult;
   row: Extract<RowResult, 'Matched' | 'Unclear' | 'Failed' | 'Could not run'>;
   detail?: string;
-  errorCode?: string;
 };
-
-export function rowForDidit(result: AccountCheckResult): AccountCheckResponse {
-  switch (result) {
-    case 'match':
-      return { result, row: 'Matched' };
-    case 'close_match':
-      return { result, row: 'Unclear' };
-    case 'no_match':
-      return { result, row: 'Failed' };
-    default:
-      return { result: 'cannot_verify', row: 'Could not run' };
-  }
-}
 
 export function normalizeName(value: string): string {
   return value
